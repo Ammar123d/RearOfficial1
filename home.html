@@ -1,53 +1,392 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" x-data="{ darkMode: false, layanan: 'pt', hari: 0, gb: 0, isSubmitting: false }" :class="darkMode ? 'dark' : ''">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rear OfficiaL</title>
+  <title>Rear OfficiaL Website</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4c1d95',
+            'primary-light': '#7c3aed',
+            'primary-dark': '#1e1b4b',
+            'semi-purple': '#a855f7',
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body class="bg-purple-50 text-purple-900">
-  <!-- Header -->
-  <header class="bg-purple-700 text-white p-6">
-    <div class="container mx-auto">
-      <h1 class="text-3xl font-bold">Rear OfficiaL</h1>
-      <p class="text-sm">Digital Marketplace - VPS, API, & Hosting</p>
+
+<body class="bg-gradient-to-br from-purple-50 to-purple-100 text-gray-900 dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary dark:text-gray-100 font-sans transition duration-300">
+
+  <!-- Navbar -->
+  <nav class="bg-gradient-to-r from-primary to-semi-purple text-white p-4 shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+      <!-- Left: Logo -->
+      <div class="flex items-center space-x-3">
+        <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg" class="w-8 h-8 rounded-full" />
+        <h1 class="text-lg font-bold">Rear OfficiaL</h1>
+      </div>
+
+      <!-- Desktop Menu -->
+      <ul class="hidden md:flex space-x-6">
+        <li><a href="#about" class="hover:text-purple-200 transition">About</a></li>
+        <li><a href="#produk" class="hover:text-purple-200 transition">Produk</a></li>
+        <li><a href="#harga" class="hover:text-purple-200 transition">Pesan</a></li>
+        <li><a href="#pembayaran" class="hover:text-purple-200 transition">Pembayaran</a></li>
+        <li><a href="#kontak" class="hover:text-purple-200 transition">Kontak</a></li>
+      </ul>
+
+      <!-- Toggle Darkmode -->
+      <button @click="darkMode = !darkMode" class="text-sm bg-white text-primary px-3 py-1 rounded hover:bg-purple-100 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+        <span x-text="darkMode ? 'Mode Terang' : 'Mode Gelap'"></span>
+      </button>
     </div>
+
+    <!-- Mobile Menu -->
+    <ul class="md:hidden flex justify-center space-x-5 mt-3 text-sm">
+      <li><a href="#about" class="hover:text-purple-200">About</a></li>
+      <li><a href="#produk" class="hover:text-purple-200">Produk</a></li>
+      <li><a href="#harga" class="hover:text-purple-200">Pesan</a></li>
+      <li><a href="#pembayaran" class="hover:text-purple-200">Pembayaran</a></li>
+      <li><a href="#kontak" class="hover:text-purple-200">Kontak</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-primary to-semi-purple text-white p-8 text-center shadow-xl">
+    <div class="mb-4">
+      <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+           class="w-24 h-24 rounded-full mx-auto border-4 border-white shadow-lg" />
+    </div>
+    <h1 class="text-2xl font-bold">Rear OfficiaL</h1>
+    <p class="text-sm mt-1">Solusi Hosting Terbaik Untukmu🔥</p>
   </header>
 
-  <!-- Services -->
-  <section class="py-10">
-    <div class="container mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6 text-purple-800">Layanan Kami</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-xl shadow border border-purple-200">
-          <h3 class="text-xl font-semibold text-purple-800">Reseller panel, Admin panel, Dan Pt Panel</h3>
-          <p class="mt-2">Dengan Vps R16 C4 murah dan berkualitas dengan infrastruktur terbaik.</p>
+  <!-- About -->
+  <section id="about" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary-light">
+    <div class="max-w-3xl mx-auto">
+
+      <h2 class="text-2xl font-semibold text-primary dark:text-semi-purple mb-4 text-center md:text-left">
+        About
+      </h2>
+
+      <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-5 text-justify">
+        Rear OfficiaL merupakan sebuah toko digital marketplace online yang menyediakan berbagai kebutuhan hosting, di mulai dari panel, vps, domain, subdomain, jasa jasa, akun cloud, dan lain sebagainya. Rear OfficiaL selalu menyediakan barang barang dengan harga termurah tetapi dengan kualitas yang gaharr🤑. Rear OfficiaL sudah mempunyai 500+ testimoni.
+      </p>
+
+     <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Grub Rear OfficiaL</h3>
+      <p class="text-gray-700 dark:text-gray-300 mb-4">
+       Grub Jb dengan admin soft spoken
+      </p>
+       <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
+        <div class="flex items-center mb-2">
+          <img src="https://image2url.com/images/1761237998200-21eaca7b-1b21-4f64-8c44-ad4c7147f757.jpeg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
+          <h4 class="font-bold text-primary dark:text-semi-purple">JB REAR STORE GAG/PVB/FISHIT</h4>
         </div>
-        <div class="bg-white p-6 rounded-xl shadow border border-purple-200">
-          <h3 class="text-xl font-semibold text-purple-800">Akun Cloud</h3>
-          <p class="mt-2">Jual akun cloud siap pakai, cocok untuk reseller & developer.</p>
+         <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan grub resmi kami, bagi mas\mbak yang mau sell atau buy seputer roblox bisa join, admin nya soft spoken dan baik </p>
+        <a href="https://chat.whatsapp.com/FiOQN642lElGIZxzHso8SR" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Bergabung</a>
+      </div>
+
+      <!-- Kontak Section -->
+      <h3 class="text-xl font-semibold text-primary dark:text-semi-purple mb-3">
+        Kontak Rear OfficiaL
+      </h3>
+
+      <div class="grid gap-4">
+
+        <!-- WA Utama -->
+        <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
+          <h4 class="font-bold text-primary dark:text-semi-purple mb-2">WhatsApp Utama</h4>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+                   class="w-8 h-8 rounded-full" />
+              <span class="text-gray-700 dark:text-gray-300">+6283839976528</span>
+            </div>
+            <a href="https://wa.me/6283839976528"
+               class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded">
+              Hubungi
+            </a>
+          </div>
         </div>
-        <div class="bg-white p-6 rounded-xl shadow border border-purple-200">
-          <h3 class="text-xl font-semibold text-purple-800">RearXD API</h3>
-          <p class="mt-2">Akses 50+ fitur API: downloader, AI, tools, dan lainnya.</p>
+
+        <!-- WA Cadangan -->
+        <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
+          <h4 class="font-bold text-primary dark:text-semi-purple mb-2">WhatsApp Cadangan</h4>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+                   class="w-8 h-8 rounded-full" />
+              <span class="text-gray-700 dark:text-gray-300">+6283119987259</span>
+            </div>
+            <a href="https://wa.me/6283119987259"
+               class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded">
+              Hubungi
+            </a>
+          </div>
         </div>
+
+      </div>
+
+      <!-- Saluran -->
+       <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Saluran Rear OfficiaL</h3>
+      <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
+        <div class="flex items-center mb-2">
+          <img src="https://image2url.com/images/1760794580782-c93a275b-c9ec-4e35-9474-e5e1121f0d3d.jpeg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
+          <h4 class="font-bold text-primary dark:text-semi-purple">Saluran WhatsApp Rear OfficiaL</h4>
+        </div>
+        <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan saluran resmi kami untuk update terbaru, promo, dan informasi produk.</p>
+        <a href="https://whatsapp.com/channel/0029Vb5ms4s59PwV7SyzEX2u" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Gabung Saluran</a>
+      </div>
+      <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Partner Rear OfficiaL</h3>
+       <p class="text-gray-700 dark:text-gray-300">
+        Kami bekerja sama dengan berbagai partner untuk memberikan layanan terbaik.
+      </p>
+      <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
+        <div class="flex items-center mb-2">
+          <img src="https://image2url.com/images/1760973491900-0bf454e6-da51-453a-ad88-403ad57b1648.jpg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
+          <h4 class="font-bold text-primary dark:text-semi-purple">Grub WhatsApp Nusantara🔥</h4>
+        </div>
+        <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan grub resmi kami, banyak produk Hosting menarik disana yang pastinya terbaik dan Terpercaya. </p>
+        <a href="https://chat.whatsapp.com/FUAtpYlPpy9LWR8H1JlTCZ?mode=wwc" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Bergabung</a>
       </div>
     </div>
   </section>
 
-  <!-- Kontak -->
-  <section class="bg-white py-10">
-    <div class="container mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-4 text-purple-800">Hubungi Kami</h2>
-      <p>WhatsApp: <a href="https://wa.me/6283839976528" class="text-purple-600">+6283839976528</a></p>
-      <p>Telegram: <a href="https://t.me/rearofficial1" class="text-purple-600">@rearofficial1</a></p>
+
+  <!-- Produk -->
+  <section id="produk" class="py-10 px-4 bg-white dark:bg-primary-light">
+    <div class="max-w-3xl mx-auto">
+
+      <h2 class="text-2xl font-semibold text-primary dark:text-semi-purple mb-4 text-center md:text-left">
+        Produk Rear OfficiaL
+      </h2>
+
+      <p class="text-gray-700 dark:text-gray-300 mb-3">
+        Menyediakan Panel pterodactyl berkualitas tinggi dengan performa stabil.
+      </p>
+
+      <p class="text-gray-700 dark:text-gray-300 mb-5">
+        Anda bisa membuat dan menjual bot WhatsApp, bot Telegram, dan lainnya.
+      </p>
+
+      <a href="#harga"
+         class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded block w-max mx-auto md:mx-0">
+        Beli Produk
+      </a>
+
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="bg-purple-100 text-center py-4 mt-10 text-purple-700">
-    <p>&copy; 2025 Rear OfficiaL. Solusi hosting terbaik.</p>
-  </footer>
+  <!-- Harga / Kalkulator -->
+  <section id="harga" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary-light">
+    <div class="max-w-xl mx-auto">
+
+      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple mb-4">Produk Rear OfficiaL</h2>
+
+      <label class="block">Pilih layanan:</label>
+      <select x-model="layanan" @change="hari = 0; gb = 0"
+              class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
+        <option value="pt">PT Panel - Rp25.000 (selamanya)</option>
+        <option value="admin">Admin Panel - Rp15.000 (selamanya)</option>
+        <option value="reseller">Reseller Panel - Rp7.000 (selamanya)</option>
+        <option value="wa">Bot WhatsApp - Rp1.000/hari</option>
+        <option value="ptero">Panel Pterodactyl - Rp1.000/GB</option>
+      </select>
+
+      <!-- Hari -->
+      <div x-show="layanan === 'wa'" class="mt-4">
+        <label>Jumlah Hari:</label>
+        <input type="number" x-model.number="hari" min="1"
+               class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
+      </div>
+
+      <!-- GB -->
+      <div x-show="layanan === 'ptero'" class="mt-4">
+        <label>Jumlah GB RAM:</label>
+        <input type="number" x-model.number="gb" min="1"
+               class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
+      </div>
+
+      <!-- Total -->
+      <template x-if="layanan === 'pt' || layanan === 'admin' || layanan === 'reseller' || (layanan === 'wa' && hari >= 1) || (layanan === 'ptero' && gb >= 1)">
+        <p class="mt-5 font-semibold text-primary dark:text-semi-purple">
+          Total:
+          <span x-text="
+            layanan === 'pt' ? 'Rp25.000' :
+            layanan === 'admin' ? 'Rp15.000' :
+            layanan === 'reseller' ? 'Rp7.000' :
+            layanan === 'wa' ? 'Rp' + (hari * 1000).toLocaleString('id-ID') :
+            'Rp' + (gb * 1000).toLocaleString('id-ID')
+          "></span>
+        </p>
+      </template>
+
+    </div>
+  </section>
+
+  <!-- Form Pemesanan -->
+  <section class="py-10 px-4 bg-white dark:bg-primary-light border-t border-purple-200 dark:border-purple-600">
+    <div class="max-w-xl mx-auto" x-data="{ nama: '', wa: '', catatan: '' }">
+
+      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple mb-4">
+        Form Pemesanan
+      </h2>
+
+      <input x-model="nama" type="text" placeholder="Username"
+             class="w-full p-2 border border-purple-300 rounded mb-3 dark:bg-primary-light dark:border-purple-600 dark:text-white">
+
+      <input x-model="wa" type="tel" placeholder="Nomor WhatsApp Anda"
+             class="w-full p-2 border border-purple-300 rounded mb-3 dark:bg-primary-light dark:border-purple-600 dark:text-white">
+
+      <textarea x-model="catatan" placeholder="Catatan tambahan (opsional)"
+                class="w-full p-2 border border-purple-300 rounded mb-4 dark:bg-primary-light dark:border-purple-600 dark:text-white"></textarea>
+
+      <button @click="
+        if (!nama.trim() || !wa.trim() || (layanan === 'wa' && hari < 1) || (layanan === 'ptero' && gb < 1)) {
+          alert('Lengkapi semua data wajib dan pastikan jumlah valid.');
+        } else {
+          isSubmitting = true;
+          const total =
+            layanan === 'pt' ? 25000 :
+            layanan === 'admin' ? 15000 :
+            layanan === 'reseller' ? 7000 :
+            layanan === 'wa' ? hari * 1000 :
+            gb * 1000;
+
+          const text =
+            `Halo Rear OfficiaL, saya ingin memesan layanan:%0A- Nama: ${nama}%0A- WhatsApp: ${wa}` +
+            `%0A- Layanan: ${layanan}%0A- Total Harga: Rp${total.toLocaleString('id-ID')}` +
+            `%0A- Catatan: ${catatan || '-'}`;
+
+          setTimeout(() => {
+            window.open(`https://wa.me/6283839976528?text=${text}`, '_blank');
+            isSubmitting = false;
+          }, 500);
+        }
+      "
+      :disabled="isSubmitting"
+      class="w-full bg-gradient-to-r from-semi-purple to-primary text-white py-2 rounded hover:shadow-lg disabled:opacity-50">
+        <span x-show="!isSubmitting">Tekan Untuk Pesan Produk!</span>
+        <span x-show="isSubmitting" x-cloak>Mengirim...</span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Metode Pembayaran -->
+  <section id="pembayaran" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary border-t border-purple-200 dark:border-purple-600">
+    <div class="max-w-xl mx-auto space-y-6">
+
+      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple text-center">Metode Pembayaran</h2>
+
+     <!-- QRIS -->
+<div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
+  <h3 class="font-bold text-primary dark:text-semi-purple">QRIS</h3>
+  <p class="text-sm text-gray-700 dark:text-gray-300">Scan kode QR di bawah ini:</p>
+
+  <img id="qrisImage"
+       src="https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg"
+       class="w-full max-w-xs mx-auto border-4 border-semi-purple rounded mt-2 shadow">
+
+  <!-- Tombol Unduh -->
+  <button
+    onclick="forceDownloadQRIS()"
+    class="mt-4 w-full bg-semi-purple text-white py-2 px-4 rounded-lg shadow hover:bg-primary transition">
+    Unduh QRIS
+  </button>
+</div>
+
+<script>
+function forceDownloadQRIS() {
+  const img = document.getElementById("qrisImage");
+
+  // Buat canvas
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  // Set ukuran canvas sesuai gambar
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+
+  // Gambar ulang gambar ke canvas
+  ctx.drawImage(img, 0, 0);
+
+  // Convert jadi Base64 PNG
+  const dataURL = canvas.toDataURL("image/png");
+
+  // Download paksa
+  const link = document.createElement("a");
+  link.href = dataURL;
+  link.download = "QRIS-rulzz.png";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+</script>
+
+
+
+      <!-- DANA -->
+      <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
+        <h3 class="font-bold text-primary dark:text-semi-purple">DANA</h3>
+        <p class="text-gray-700 dark:text-gray-300">Nomor: <span>083839976528</span></p>
+        <button onclick="navigator.clipboard.writeText('083839976528'); alert('Nomor disalin!');"
+                class="mt-2 px-3 py-1 bg-gradient-to-r from-semi-purple to-primary text-white rounded text-sm">
+          Salin
+        </button>
+      </div>
+
+      <!-- OVO -->
+      <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
+        <h3 class="font-bold text-primary dark:text-semi-purple">OVO</h3>
+        <p class="text-gray-700 dark:text-gray-300">Nomor: <span>083839976528</span></p>
+        <button onclick="navigator.clipboard.writeText('083839976528'); alert('Nomor disalin!');"
+                class="mt-2 px-3 py-1 bg-gradient-to-r from-semi-purple to-primary text-white rounded text-sm">
+          Salin
+        </button>
+      </div>
+
+      <!-- Sosial Media -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4">Ikuti Kami</h3>
+          <div class="flex justify-center md:justify-start space-x-5">
+            <a href="mailto:rearstore4@gmail.com" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="Email">
+              <i class="fas fa-envelope text-xl"></i>
+            </a>
+            <a href="https://www.tiktok.com/@trilionaire.mar" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="TikTok">
+              <i class="fab fa-tiktok text-xl"></i>
+            </a>
+            <a href="https://www.instagram.com/siapaitumarr" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="Instagram">
+              <i class="fab fa-instagram text-xl"></i>
+            </a>
+            <a href="https://www.youtube.com/@BangMarr1" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="YouTube">
+              <i class="fab fa-youtube text-xl"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t border-black mt-6 pt-3 text-center">
+      <p class="text-sm text-black">&copy; 2023 Rear OfficiaL. All rights reserved.</p>
+    </div>
+
 </body>
 </html>
