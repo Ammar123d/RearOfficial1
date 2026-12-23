@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth" x-data="rearApp()" :class="darkMode ? 'dark' : ''">
+<html lang="id" class="scroll-smooth" x-data="rearApp()" :class="{ 'dark': darkMode }">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,6 +14,8 @@
         const savedTheme = localStorage.getItem('rear_theme');
         if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
       } catch (e) {
         /* Abaikan jika localStorage diblokir */
@@ -67,7 +69,7 @@
   <script>
     function rearApp() {
       return {
-        darkMode: false,
+        darkMode: document.documentElement.classList.contains('dark'),
         mobileMenuOpen: false,
         sfxEnabled: false,
         layanan: 'pt',
@@ -168,10 +170,14 @@
             }
             this.sfxEnabled = localStorage.getItem('rear_sfx') === 'on';
           } catch (e) {
-            this.darkMode = false;
+            this.darkMode = document.documentElement.classList.contains('dark');
           }
 
+          /* Sinkronkan class dark pada <html> saat halaman pertama dimuat */
+          document.documentElement.classList.toggle('dark', this.darkMode);
+
           this.$watch('darkMode', (val) => {
+            document.documentElement.classList.toggle('dark', val);
             try {
               localStorage.setItem('rear_theme', val ? 'dark' : 'light');
             } catch (e) { /* Abaikan */ }
@@ -184,6 +190,10 @@
         /* Ganti mode terang/gelap dengan efek suara & toast */
         toggleDarkMode() {
           this.darkMode = !this.darkMode;
+          document.documentElement.classList.toggle('dark', this.darkMode);
+          try {
+            localStorage.setItem('rear_theme', this.darkMode ? 'dark' : 'light');
+          } catch (e) { /* Abaikan */ }
           playCuteSfx('pop');
           showToast(this.darkMode ? 'Mode Malam Bintang aktif! 🌙' : 'Mode Siang Cerah aktif! ☀️', 'info');
         },
