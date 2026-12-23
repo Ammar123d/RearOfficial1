@@ -1,14 +1,36 @@
 <!DOCTYPE html>
-<html lang="id" x-data="{ darkMode: false, layanan: 'pt', hari: 0, gb: 0, isSubmitting: false }" :class="darkMode ? 'dark' : ''">
+<html lang="id" class="scroll-smooth" x-data="rearApp()" :class="darkMode ? 'dark' : ''">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rear OfficiaL Website</title>
+  <meta name="description" content="Rear OfficiaL — Solusi Hosting Terbaik Untukmu! Panel Pterodactyl, PT Panel, Admin Panel, Reseller Panel, Bot WhatsApp, dan kebutuhan digital terpercaya dengan 500+ testimoni." />
+  <meta name="theme-color" content="#8B5CF6" />
+  <title>Rear OfficiaL Website — Solusi Hosting Terbaik Untukmu</title>
 
+  <!-- Anti-flash dark mode: terapkan tema tersimpan sebelum halaman dirender -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('rear_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        /* Abaikan jika localStorage diblokir */
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Fredoka (kartun playful), Nunito (mudah dibaca), Zen Maru Gothic (aksen Jepang/anime) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 (dipertahankan dari repo asli untuk ikon sosial media & UI) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN (dipertahankan dari repo asli + palet warna redesign) -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/alpinejs" defer></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -19,374 +41,2505 @@
             'primary-light': '#7c3aed',
             'primary-dark': '#1e1b4b',
             'semi-purple': '#a855f7',
+            brand: {
+              purple: '#8B5CF6',
+              pink: '#FF6BCE',
+              sky: '#38BDF8',
+              yellow: '#FACC15',
+              orange: '#FB923C',
+              mint: '#6EE7B7',
+              ink: '#1E1B4B',
+              night: '#0F1028',
+              cardDark: '#191B3D'
+            }
           },
           fontFamily: {
-            sans: ['"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            jp: ['Zen Maru Gothic', 'Nunito', 'sans-serif']
           }
         }
       }
     };
   </script>
-</head>
 
-<body class="bg-gradient-to-br from-purple-50 to-purple-100 text-gray-900 dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary dark:text-gray-100 font-sans transition duration-300">
+  <!-- Definisi store Alpine.js (harus sebelum script Alpine defer dimuat) -->
+  <script>
+    function rearApp() {
+      return {
+        darkMode: false,
+        mobileMenuOpen: false,
+        sfxEnabled: false,
+        layanan: 'pt',
+        hari: 1,
+        gb: 1,
+        nama: '',
+        wa: '',
+        catatan: '',
+        isSubmitting: false,
+        heroMascot: 'mochi',
+        galleryFilter: 'semua',
+        lightboxOpen: false,
+        lightboxTitle: '',
+        lightboxSubtitle: '',
+        lightboxImage: '',
+        lightboxIsQris: false,
+        lightboxBadge: '',
 
-  <!-- Navbar -->
-  <nav class="bg-gradient-to-r from-primary to-semi-purple text-white p-4 shadow-lg sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        /* Daftar produk resmi yang dipertahankan 100% dari kode asli Rear OfficiaL */
+        products: [
+          {
+            id: 'pt',
+            name: 'PT Panel',
+            price: 25000,
+            unit: 'selamanya',
+            priceLabel: 'Rp25.000',
+            badge: 'Paling Laris',
+            jp: '最上級',
+            accent: '#8B5CF6',
+            bgLight: 'from-purple-100 to-fuchsia-100',
+            desc: 'Akses Partner Panel permanen dengan fitur paling lengkap untuk kebutuhan hosting dan jualan panel.',
+            perks: ['Aktif selamanya', 'Bebas kelola panel', 'Support admin ramah']
+          },
+          {
+            id: 'admin',
+            name: 'Admin Panel',
+            price: 15000,
+            unit: 'selamanya',
+            priceLabel: 'Rp15.000',
+            badge: 'Rekomendasi',
+            jp: '管理者',
+            accent: '#FF6BCE',
+            bgLight: 'from-pink-100 to-rose-100',
+            desc: 'Akses Admin Panel permanen buat kamu yang ingin manajemen server & reseller dengan lebih leluasa.',
+            perks: ['Aktif selamanya', 'Akses fitur admin', 'Performa stabil']
+          },
+          {
+            id: 'reseller',
+            name: 'Reseller Panel',
+            price: 7000,
+            unit: 'selamanya',
+            priceLabel: 'Rp7.000',
+            badge: 'Hemat!',
+            jp: '販売者',
+            accent: '#FB923C',
+            bgLight: 'from-orange-100 to-amber-100',
+            desc: 'Modal terjangkau untuk mulai membuka usaha jualan Panel Pterodactyl & bot sendiri.',
+            perks: ['Aktif selamanya', 'Cocok untuk pemula', 'Harga ramah kantong']
+          },
+          {
+            id: 'wa',
+            name: 'Bot WhatsApp',
+            price: 1000,
+            unit: 'hari',
+            priceLabel: 'Rp1.000/hari',
+            badge: 'Fleksibel',
+            jp: 'ボット',
+            accent: '#6EE7B7',
+            bgLight: 'from-emerald-100 to-teal-100',
+            desc: 'Sewa Bot WhatsApp harian dengan biaya ringan dan respons cepat untuk grup maupun kebutuhan toko.',
+            perks: ['Bayar sesuai hari', 'Online & responsif', 'Bisa perpanjang kapan saja']
+          },
+          {
+            id: 'ptero',
+            name: 'Panel Pterodactyl',
+            price: 1000,
+            unit: 'GB',
+            priceLabel: 'Rp1.000/GB',
+            badge: 'Populer',
+            jp: 'サーバー',
+            accent: '#38BDF8',
+            bgLight: 'from-sky-100 to-cyan-100',
+            desc: 'Panel Pterodactyl berkualitas tinggi dengan performa stabil untuk menjalankan & menjual bot WA, Telegram, dan lainnya.',
+            perks: ['Pilih kapasitas GB', 'Performa stabil', 'Siap untuk bot WA/TG']
+          }
+        ],
 
-      <!-- Left: Logo -->
-      <div class="flex items-center space-x-3">
-        <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg" class="w-8 h-8 rounded-full" />
-        <h1 class="text-lg font-bold">Rear OfficiaL</h1>
-      </div>
+        /* Inisialisasi state dari localStorage */
+        init() {
+          try {
+            const savedTheme = localStorage.getItem('rear_theme');
+            if (savedTheme === 'dark') {
+              this.darkMode = true;
+            } else if (savedTheme === 'light') {
+              this.darkMode = false;
+            } else {
+              this.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            this.sfxEnabled = localStorage.getItem('rear_sfx') === 'on';
+          } catch (e) {
+            this.darkMode = false;
+          }
 
-      <!-- Desktop Menu -->
-      <ul class="hidden md:flex space-x-6">
-        <li><a href="#about" class="hover:text-purple-200 transition">About</a></li>
-        <li><a href="#produk" class="hover:text-purple-200 transition">Produk</a></li>
-        <li><a href="#harga" class="hover:text-purple-200 transition">Pesan</a></li>
-        <li><a href="#pembayaran" class="hover:text-purple-200 transition">Pembayaran</a></li>
-        <li><a href="#kontak" class="hover:text-purple-200 transition">Kontak</a></li>
-      </ul>
+          this.$watch('darkMode', (val) => {
+            try {
+              localStorage.setItem('rear_theme', val ? 'dark' : 'light');
+            } catch (e) { /* Abaikan */ }
+          });
 
-      <!-- Toggle Darkmode -->
-      <button @click="darkMode = !darkMode" class="text-sm bg-white text-primary px-3 py-1 rounded hover:bg-purple-100 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
-        <span x-text="darkMode ? 'Mode Terang' : 'Mode Gelap'"></span>
-      </button>
-    </div>
+          /* Sinkronkan state SFX ke modul suara global */
+          window.__rearSfxEnabled = this.sfxEnabled;
+        },
 
-    <!-- Mobile Menu -->
-    <ul class="md:hidden flex justify-center space-x-5 mt-3 text-sm">
-      <li><a href="#about" class="hover:text-purple-200">About</a></li>
-      <li><a href="#produk" class="hover:text-purple-200">Produk</a></li>
-      <li><a href="#harga" class="hover:text-purple-200">Pesan</a></li>
-      <li><a href="#pembayaran" class="hover:text-purple-200">Pembayaran</a></li>
-      <li><a href="#kontak" class="hover:text-purple-200">Kontak</a></li>
-    </ul>
-  </nav>
+        /* Ganti mode terang/gelap dengan efek suara & toast */
+        toggleDarkMode() {
+          this.darkMode = !this.darkMode;
+          playCuteSfx('pop');
+          showToast(this.darkMode ? 'Mode Malam Bintang aktif! 🌙' : 'Mode Siang Cerah aktif! ☀️', 'info');
+        },
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-primary to-semi-purple text-white p-8 text-center shadow-xl">
-    <div class="mb-4">
-      <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
-           class="w-24 h-24 rounded-full mx-auto border-4 border-white shadow-lg" />
-    </div>
-    <h1 class="text-2xl font-bold">Rear OfficiaL</h1>
-    <p class="text-sm mt-1">Solusi Hosting Terbaik Untukmu🔥</p>
-  </header>
+        /* Toggle efek suara imut berbasis Web Audio API */
+        toggleSfx() {
+          this.sfxEnabled = !this.sfxEnabled;
+          window.__rearSfxEnabled = this.sfxEnabled;
+          try {
+            localStorage.setItem('rear_sfx', this.sfxEnabled ? 'on' : 'off');
+          } catch (e) { /* Abaikan */ }
+          if (this.sfxEnabled) {
+            playCuteSfx('chime');
+            showToast('Efek suara lucu diaktifkan! 🎵', 'success');
+          } else {
+            showToast('Efek suara dimatikan 🔕', 'info');
+          }
+        },
 
-  <!-- About -->
-  <section id="about" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary-light">
-    <div class="max-w-3xl mx-auto">
+        /* Dapatkan objek produk aktif */
+        get selectedProduct() {
+          return this.products.find((p) => p.id === this.layanan) || this.products[0];
+        },
 
-      <h2 class="text-2xl font-semibold text-primary dark:text-semi-purple mb-4 text-center md:text-left">
-        About
-      </h2>
+        /* Hitung total harga yang aman dari NaN/angka negatif */
+        get totalHarga() {
+          if (this.layanan === 'pt') return 25000;
+          if (this.layanan === 'admin') return 15000;
+          if (this.layanan === 'reseller') return 7000;
+          if (this.layanan === 'wa') {
+            const d = parseInt(this.hari, 10);
+            return Number.isFinite(d) && d >= 1 ? d * 1000 : 0;
+          }
+          if (this.layanan === 'ptero') {
+            const g = parseInt(this.gb, 10);
+            return Number.isFinite(g) && g >= 1 ? g * 1000 : 0;
+          }
+          return 0;
+        },
 
-      <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-5 text-justify">
-        Rear OfficiaL merupakan sebuah toko digital marketplace online yang menyediakan berbagai kebutuhan hosting, di mulai dari panel, vps, domain, subdomain, jasa jasa, akun cloud, dan lain sebagainya. Rear OfficiaL selalu menyediakan barang barang dengan harga termurah tetapi dengan kualitas yang gaharr🤑. Rear OfficiaL sudah mempunyai 500+ testimoni.
-      </p>
+        /* Label durasi/kapasitas untuk ringkasan pesanan */
+        get detailJumlah() {
+          if (this.layanan === 'wa') return (parseInt(this.hari, 10) || 0) + ' Hari';
+          if (this.layanan === 'ptero') return (parseInt(this.gb, 10) || 0) + ' GB RAM';
+          return 'Aktif Selamanya';
+        },
 
-     <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Grub Rear OfficiaL</h3>
-      <p class="text-gray-700 dark:text-gray-300 mb-4">
-       Grub Jb dengan admin soft spoken
-      </p>
-       <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
-        <div class="flex items-center mb-2">
-          <img src="https://image2url.com/images/1761237998200-21eaca7b-1b21-4f64-8c44-ad4c7147f757.jpeg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
-          <h4 class="font-bold text-primary dark:text-semi-purple">JB REAR STORE GAG/PVB/FISHIT</h4>
-        </div>
-         <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan grub resmi kami, bagi mas\mbak yang mau sell atau buy seputer roblox bisa join, admin nya soft spoken dan baik </p>
-        <a href="https://chat.whatsapp.com/FiOQN642lElGIZxzHso8SR" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Bergabung</a>
-      </div>
+        /* Pilih produk langsung dari kartu & scroll ke kalkulator */
+        selectProduct(id) {
+          this.layanan = id;
+          if (id === 'wa' && (!this.hari || this.hari < 1)) this.hari = 1;
+          if (id === 'ptero' && (!this.gb || this.gb < 1)) this.gb = 1;
+          playCuteSfx('pop');
+          const el = document.getElementById('harga');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(this.selectedProduct.name + ' dipilih! Silakan lengkapi pesananmu ✨', 'success');
+        },
 
-      <!-- Kontak Section -->
-      <h3 class="text-xl font-semibold text-primary dark:text-semi-purple mb-3">
-        Kontak Rear OfficiaL
-      </h3>
+        /* Format angka ke Rupiah Indonesia */
+        formatRupiah(num) {
+          return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+        },
 
-      <div class="grid gap-4">
+        /* Validasi & kirim pesanan ke WhatsApp tujuan asli: 6283839976528 */
+        submitOrder() {
+          const cleanName = (this.nama || '').trim();
+          const cleanWa = (this.wa || '').trim();
+          const cleanNote = (this.catatan || '').trim();
 
-        <!-- WA Utama -->
-        <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
-          <h4 class="font-bold text-primary dark:text-semi-purple mb-2">WhatsApp Utama</h4>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-              <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
-                   class="w-8 h-8 rounded-full" />
-              <span class="text-gray-700 dark:text-gray-300">+6285857827027</span>
-            </div>
-            <a href="https://wa.me/6285857827027"
-               class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded">
-              Hubungi
-            </a>
-          </div>
-        </div>
+          if (!cleanName) {
+            playCuteSfx('boing');
+            showToast('Username wajib diisi dulu ya! 🐻', 'warning');
+            const nameInput = document.getElementById('order-nama');
+            if (nameInput) nameInput.focus();
+            return;
+          }
+          if (!cleanWa || cleanWa.replace(/\D/g, '').length < 8) {
+            playCuteSfx('boing');
+            showToast('Masukkan nomor WhatsApp yang valid ya! 📱', 'warning');
+            const waInput = document.getElementById('order-wa');
+            if (waInput) waInput.focus();
+            return;
+          }
+          if (this.layanan === 'wa' && (!this.hari || parseInt(this.hari, 10) < 1)) {
+            playCuteSfx('boing');
+            showToast('Jumlah hari Bot WhatsApp minimal 1 hari! ⏰', 'warning');
+            return;
+          }
+          if (this.layanan === 'ptero' && (!this.gb || parseInt(this.gb, 10) < 1)) {
+            playCuteSfx('boing');
+            showToast('Jumlah GB RAM Panel Pterodactyl minimal 1 GB! 💾', 'warning');
+            return;
+          }
 
-        <!-- WA Cadangan -->
-        <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
-          <h4 class="font-bold text-primary dark:text-semi-purple mb-2">WhatsApp Cadangan</h4>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-              <img src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
-                   class="w-8 h-8 rounded-full" />
-              <span class="text-gray-700 dark:text-gray-300">+6283119987259</span>
-            </div>
-            <a href="https://wa.me/6283119987259"
-               class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded">
-              Hubungi
-            </a>
-          </div>
-        </div>
+          this.isSubmitting = true;
+          playCuteSfx('chime');
 
-      </div>
+          const totalFormatted = this.formatRupiah(this.totalHarga);
+          const message =
+            `Halo Rear OfficiaL, saya ingin memesan layanan:\n` +
+            `- Nama: ${cleanName}\n` +
+            `- WhatsApp: ${cleanWa}\n` +
+            `- Layanan: ${this.selectedProduct.name} (${this.detailJumlah})\n` +
+            `- Kode Paket: ${this.layanan}\n` +
+            `- Total Harga: ${totalFormatted}\n` +
+            `- Catatan: ${cleanNote || '-'}`;
 
-      <!-- Saluran -->
-       <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Saluran Rear OfficiaL</h3>
-      <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
-        <div class="flex items-center mb-2">
-          <img src="https://image2url.com/images/1760794580782-c93a275b-c9ec-4e35-9474-e5e1121f0d3d.jpeg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
-          <h4 class="font-bold text-primary dark:text-semi-purple">Saluran WhatsApp Rear OfficiaL</h4>
-        </div>
-        <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan saluran resmi kami untuk update terbaru, promo, dan informasi produk.</p>
-        <a href="https://whatsapp.com/channel/0029Vb5ms4s59PwV7SyzEX2u" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Gabung Saluran</a>
-      </div>
-      <h3 class="text-xl font-semibold text-primary mb-2 dark:text-semi-purple">Partner Rear OfficiaL</h3>
-       <p class="text-gray-700 dark:text-gray-300">
-        Kami bekerja sama dengan berbagai partner untuk memberikan layanan terbaik.
-      </p>
-      <div class="bg-white dark:bg-primary-light rounded-lg shadow-lg p-4 border-l-4 border-semi-purple mb-4">
-        <div class="flex items-center mb-2">
-          <img src="https://image2url.com/images/1760973491900-0bf454e6-da51-453a-ad88-403ad57b1648.jpg" alt="Logo Saluran Rear OfficiaL" class="w-10 h-10 rounded-full mr-3" />
-          <h4 class="font-bold text-primary dark:text-semi-purple">Grub WhatsApp Nusantara🔥</h4>
-        </div>
-        <p class="text-gray-700 dark:text-gray-300 mb-2">Bergabunglah dengan grub resmi kami, banyak produk Hosting menarik disana yang pastinya terbaik dan Terpercaya. </p>
-        <a href="https://chat.whatsapp.com/FUAtpYlPpy9LWR8H1JlTCZ?mode=wwc" class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded hover:shadow-lg transition inline-block">Bergabung</a>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- Produk -->
-  <section id="produk" class="py-10 px-4 bg-white dark:bg-primary-light">
-    <div class="max-w-3xl mx-auto">
-
-      <h2 class="text-2xl font-semibold text-primary dark:text-semi-purple mb-4 text-center md:text-left">
-        Produk Rear OfficiaL
-      </h2>
-
-      <p class="text-gray-700 dark:text-gray-300 mb-3">
-        Menyediakan Panel pterodactyl berkualitas tinggi dengan performa stabil.
-      </p>
-
-      <p class="text-gray-700 dark:text-gray-300 mb-5">
-        Anda bisa membuat dan menjual bot WhatsApp, bot Telegram, dan lainnya.
-      </p>
-
-      <a href="#harga"
-         class="bg-gradient-to-r from-semi-purple to-primary text-white px-4 py-2 rounded block w-max mx-auto md:mx-0">
-        Beli Produk
-      </a>
-
-    </div>
-  </section>
-
-  <!-- Harga / Kalkulator -->
-  <section id="harga" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary-light">
-    <div class="max-w-xl mx-auto">
-
-      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple mb-4">Produk Rear OfficiaL</h2>
-
-      <label class="block">Pilih layanan:</label>
-      <select x-model="layanan" @change="hari = 0; gb = 0"
-              class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
-        <option value="pt">PT Panel - Rp25.000 (selamanya)</option>
-        <option value="admin">Admin Panel - Rp15.000 (selamanya)</option>
-        <option value="reseller">Reseller Panel - Rp7.000 (selamanya)</option>
-        <option value="wa">Bot WhatsApp - Rp1.000/hari</option>
-        <option value="ptero">Panel Pterodactyl - Rp1.000/GB</option>
-      </select>
-
-      <!-- Hari -->
-      <div x-show="layanan === 'wa'" class="mt-4">
-        <label>Jumlah Hari:</label>
-        <input type="number" x-model.number="hari" min="1"
-               class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
-      </div>
-
-      <!-- GB -->
-      <div x-show="layanan === 'ptero'" class="mt-4">
-        <label>Jumlah GB RAM:</label>
-        <input type="number" x-model.number="gb" min="1"
-               class="mt-1 w-full p-2 border border-purple-300 rounded dark:bg-primary-light dark:border-purple-600 dark:text-white">
-      </div>
-
-      <!-- Total -->
-      <template x-if="layanan === 'pt' || layanan === 'admin' || layanan === 'reseller' || (layanan === 'wa' && hari >= 1) || (layanan === 'ptero' && gb >= 1)">
-        <p class="mt-5 font-semibold text-primary dark:text-semi-purple">
-          Total:
-          <span x-text="
-            layanan === 'pt' ? 'Rp25.000' :
-            layanan === 'admin' ? 'Rp15.000' :
-            layanan === 'reseller' ? 'Rp7.000' :
-            layanan === 'wa' ? 'Rp' + (hari * 1000).toLocaleString('id-ID') :
-            'Rp' + (gb * 1000).toLocaleString('id-ID')
-          "></span>
-        </p>
-      </template>
-
-    </div>
-  </section>
-
-  <!-- Form Pemesanan -->
-  <section class="py-10 px-4 bg-white dark:bg-primary-light border-t border-purple-200 dark:border-purple-600">
-    <div class="max-w-xl mx-auto" x-data="{ nama: '', wa: '', catatan: '' }">
-
-      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple mb-4">
-        Form Pemesanan
-      </h2>
-
-      <input x-model="nama" type="text" placeholder="Username"
-             class="w-full p-2 border border-purple-300 rounded mb-3 dark:bg-primary-light dark:border-purple-600 dark:text-white">
-
-      <input x-model="wa" type="tel" placeholder="Nomor WhatsApp Anda"
-             class="w-full p-2 border border-purple-300 rounded mb-3 dark:bg-primary-light dark:border-purple-600 dark:text-white">
-
-      <textarea x-model="catatan" placeholder="Catatan tambahan (opsional)"
-                class="w-full p-2 border border-purple-300 rounded mb-4 dark:bg-primary-light dark:border-purple-600 dark:text-white"></textarea>
-
-      <button @click="
-        if (!nama.trim() || !wa.trim() || (layanan === 'wa' && hari < 1) || (layanan === 'ptero' && gb < 1)) {
-          alert('Lengkapi semua data wajib dan pastikan jumlah valid.');
-        } else {
-          isSubmitting = true;
-          const total =
-            layanan === 'pt' ? 25000 :
-            layanan === 'admin' ? 15000 :
-            layanan === 'reseller' ? 7000 :
-            layanan === 'wa' ? hari * 1000 :
-            gb * 1000;
-
-          const text =
-            `Halo Rear OfficiaL, saya ingin memesan layanan:%0A- Nama: ${nama}%0A- WhatsApp: ${wa}` +
-            `%0A- Layanan: ${layanan}%0A- Total Harga: Rp${total.toLocaleString('id-ID')}` +
-            `%0A- Catatan: ${catatan || '-'}`;
+          const url = `https://wa.me/6283839976528?text=${encodeURIComponent(message)}`;
+          showToast('Membuka WhatsApp pemesanan Rear OfficiaL... 🚀', 'success');
 
           setTimeout(() => {
-            window.open(`https://wa.me/6283839976528?text=${text}`, '_blank');
-            isSubmitting = false;
-          }, 500);
+            try {
+              window.open(url, '_blank', 'noopener,noreferrer');
+            } catch (e) {
+              window.location.href = url;
+            }
+            this.isSubmitting = false;
+          }, 480);
+        },
+
+        /* Buka modal lightbox untuk QRIS atau pratinjau ilustrasi galeri */
+        openLightbox(title, subtitle, imageUrl, isQris, badge) {
+          this.lightboxTitle = title;
+          this.lightboxSubtitle = subtitle;
+          this.lightboxImage = imageUrl || '';
+          this.lightboxIsQris = Boolean(isQris);
+          this.lightboxBadge = badge || '';
+          this.lightboxOpen = true;
+          playCuteSfx('pop');
+        },
+
+        closeLightbox() {
+          this.lightboxOpen = false;
+        },
+
+        /* Ubah maskot interaktif pada Hero */
+        switchHeroMascot(name, event) {
+          this.heroMascot = name;
+          playCuteSfx('hop');
+          if (event) spawnBurstAt(event.clientX, event.clientY, ['✨', '💖', '⭐', '🌸']);
+        },
+
+        /* Ucapan maskot Hero yang dinamis */
+        get mascotSpeech() {
+          if (this.heroMascot === 'kibo') return 'Halo! Admin kami soft spoken banget lho~ 🐕';
+          if (this.heroMascot === 'hoshi') return 'Siap terbang bareng Panel Pterodactyl gaharr! 🌟';
+          return 'Nyaa~ 500+ testimoni siap bikin kamu tenang! 🐱';
         }
-      "
-      :disabled="isSubmitting"
-      class="w-full bg-gradient-to-r from-semi-purple to-primary text-white py-2 rounded hover:shadow-lg disabled:opacity-50">
-        <span x-show="!isSubmitting">Tekan Untuk Pesan Produk!</span>
-        <span x-show="isSubmitting" x-cloak>Mengirim...</span>
-      </button>
+      };
+    }
+  </script>
 
+  <!-- Alpine.js CDN (dipertahankan dari repo asli) -->
+  <script src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js" defer></script>
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & VISUAL STYLE: Colorful Cartoon x Modern Anime
+       ===================================================================== */
+    [x-cloak] { display: none !important; }
+
+    :root {
+      --bg-page: #FFFDF8;
+      --bg-surface: #FFFFFF;
+      --bg-soft-purple: #F4EEFF;
+      --bg-soft-pink: #FFF0F8;
+      --bg-soft-sky: #EBF8FF;
+      --bg-soft-mint: #EBFFF6;
+      --bg-soft-yellow: #FFFBE6;
+      --ink: #1E1B4B;
+      --ink-muted: #55507D;
+      --outline: #1E1B4B;
+      --shadow: #1E1B4B;
+      --glass: rgba(255, 255, 255, 0.86);
+      --hero-1: #EFE5FF;
+      --hero-2: #FFE3F5;
+      --hero-3: #D8F3FF;
+      --hero-4: #FFF6CC;
+    }
+
+    html.dark {
+      --bg-page: #0F1028;
+      --bg-surface: #1A1C3F;
+      --bg-soft-purple: #161838;
+      --bg-soft-pink: #221436;
+      --bg-soft-sky: #111E3D;
+      --bg-soft-mint: #102633;
+      --bg-soft-yellow: #221E38;
+      --ink: #F8F7FF;
+      --ink-muted: #C4C2EA;
+      --outline: #8B5CF6;
+      --shadow: #070719;
+      --glass: rgba(24, 26, 61, 0.86);
+      --hero-1: #1D1245;
+      --hero-2: #301442;
+      --hero-3: #10274D;
+      --hero-4: #241A46;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animated gradient untuk Hero */
+    .hero-bg {
+      background: linear-gradient(125deg, var(--hero-1), var(--hero-2), var(--hero-3), var(--hero-4));
+      background-size: 280% 280%;
+      animation: gradientFlow 16s ease infinite;
+    }
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Pola halftone & anime sunburst lembut */
+    .halftone-dots {
+      background-image: radial-gradient(rgba(139, 92, 246, 0.16) 1.6px, transparent 1.6px);
+      background-size: 18px 18px;
+    }
+    html.dark .halftone-dots {
+      background-image: radial-gradient(rgba(110, 231, 183, 0.14) 1.5px, transparent 1.5px);
+    }
+    .anime-rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.25) 0deg 10deg,
+        transparent 10deg 22deg
+      );
+      animation: spinSlow 65s linear infinite;
+    }
+    html.dark .anime-rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(139, 92, 246, 0.11) 0deg 10deg,
+        transparent 10deg 22deg
+      );
+    }
+
+    /* Neo-Kawaii Sticker Card */
+    .sticker-card {
+      background-color: var(--bg-surface);
+      border: 3px solid var(--outline);
+      box-shadow: 0 7px 0 var(--shadow);
+      border-radius: 1.75rem;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.3s ease,
+                  border-color 0.3s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 11px 0 var(--shadow);
+    }
+
+    .sticker-pill {
+      border: 2.5px solid var(--outline);
+      box-shadow: 0 4px 0 var(--shadow);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .sticker-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--shadow);
+    }
+    .sticker-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--shadow);
+    }
+
+    /* Bubbly Playful Buttons */
+    .btn-bubbly {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border: 3px solid var(--outline);
+      box-shadow: 0 5px 0 var(--shadow);
+      border-radius: 9999px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .btn-bubbly::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      left: -75%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.5s ease;
+      pointer-events: none;
+    }
+    .btn-bubbly:hover::after { left: 130%; }
+    .btn-bubbly:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 0 var(--shadow);
+    }
+    .btn-bubbly:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 1px 0 var(--shadow);
+    }
+
+    /* Input kartun yang rapi */
+    .input-kawaii {
+      width: 100%;
+      background-color: var(--bg-surface);
+      color: var(--ink);
+      border: 2.5px solid var(--outline);
+      border-radius: 1.1rem;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+      transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+      outline: none;
+    }
+    .input-kawaii:focus {
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.24), 0 4px 0 var(--shadow);
+      transform: translateY(-1px);
+    }
+    html.dark .input-kawaii:focus {
+      border-color: #FF6BCE;
+      box-shadow: 0 0 0 4px rgba(255, 107, 206, 0.24), 0 4px 0 var(--shadow);
+    }
+
+    /* Floating Glass Navbar */
+    .nav-glass {
+      background-color: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2.5px solid var(--outline);
+      box-shadow: 0 6px 0 var(--shadow);
+    }
+
+    /* Efek kartu anime holografik */
+    .holo-card {
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.48),
+        rgba(255, 107, 206, 0.16) 30%,
+        rgba(56, 189, 248, 0.15) 56%,
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+    .holo-card:hover .holo-sheen { opacity: 1; }
+
+    /* Teks stempel vertikal Jepang */
+    .jp-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      letter-spacing: 0.12em;
+    }
+
+    /* Headline stroke kartun */
+    .title-stroke {
+      -webkit-text-stroke: 2px var(--outline);
+      paint-order: stroke fill;
+      text-shadow: 0 5px 0 var(--shadow);
+    }
+    html.dark .title-stroke {
+      -webkit-text-stroke: 1.5px #100E2B;
+      text-shadow: 0 5px 0 #100E2B, 0 0 28px rgba(255, 107, 206, 0.4);
+    }
+
+    /* Helper backgrounds adaptif */
+    .text-ink { color: var(--ink); }
+    .text-muted-ink { color: var(--ink-muted); }
+    .surface-card { background-color: var(--bg-surface); }
+    .sec-purple { background-color: var(--bg-soft-purple); }
+    .sec-pink { background-color: var(--bg-soft-pink); }
+    .sec-sky { background-color: var(--bg-soft-sky); }
+    .sec-mint { background-color: var(--bg-soft-mint); }
+    .sec-yellow { background-color: var(--bg-soft-yellow); }
+
+    /* =====================================================================
+       KEYFRAMES: Animasi Hewan, Sparkle, Marquee, & Interaksi
+       ===================================================================== */
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1.5deg); }
+    }
+    @keyframes floatYAlt {
+      0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+      50% { transform: translateY(-9px) rotate(-2deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.82) rotate(0deg); opacity: 0.72; }
+      50% { transform: scale(1.22) rotate(16deg); opacity: 1; }
+    }
+    @keyframes hopIdle {
+      0%, 82%, 100% { transform: translateY(0) scale(1, 1); }
+      88% { transform: translateY(3px) scale(1.07, 0.92); }
+      94% { transform: translateY(-12px) scale(0.95, 1.07); }
+    }
+    @keyframes blinkEyes {
+      0%, 46%, 50%, 95%, 100% { transform: scaleY(1); }
+      48%, 97% { transform: scaleY(0.08); }
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes earSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+    @keyframes popJump {
+      0% { transform: translateY(0) scale(1); }
+      28% { transform: translateY(5px) scale(1.12, 0.86); }
+      58% { transform: translateY(-20px) scale(0.94, 1.1); }
+      82% { transform: translateY(-3px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot)); opacity: 0; }
+    }
+
+    .anim-float { animation: floatY 4.6s ease-in-out infinite; }
+    .anim-float-alt { animation: floatYAlt 5.4s ease-in-out infinite; }
+    .anim-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+    .anim-hop { animation: hopIdle 4.4s ease-in-out infinite; }
+    .anim-pop { animation: popJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .eye-blink { transform-box: fill-box; transform-origin: center; animation: blinkEyes 4.8s infinite; }
+    .tail-wag { transform-box: fill-box; transform-origin: left bottom; animation: tailWag 1.9s ease-in-out infinite; }
+    .ear-sway { transform-box: fill-box; transform-origin: bottom center; animation: earSway 2.8s ease-in-out infinite; }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeMove 30s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Click burst emojis */
+    .click-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      font-size: 1.15rem;
+      animation: sparkFly 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Loading Screen */
+    #page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #F3EAFF, #FFE3F5, #D9F4FF);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    html.dark #page-loader {
+      background: linear-gradient(135deg, #17123A, #2D1542, #10264A);
+    }
+    #page-loader.loader-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom Cursor (khusus desktop pointer: fine) */
+    .cursor-ring, .cursor-dot {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 99;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    @media (pointer: fine) {
+      .cursor-ring {
+        display: block;
+        width: 28px;
+        height: 28px;
+        border: 2.5px solid #FF6BCE;
+        border-radius: 9999px;
+        background: rgba(255, 107, 206, 0.1);
+      }
+      .cursor-dot {
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #8B5CF6;
+      }
+      body.cursor-hover .cursor-ring {
+        width: 44px;
+        height: 44px;
+        border-color: #FACC15;
+        background: rgba(250, 204, 21, 0.18);
+      }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-brand-pink/40 selection:text-brand-ink">
+
+  <!-- =====================================================================
+       LOADING SCREEN (Auto-dismiss cepat & klik untuk melewati)
+       ===================================================================== -->
+  <div id="page-loader" role="status" aria-label="Memuat Rear OfficiaL" onclick="dismissLoader()">
+    <div class="flex flex-col items-center gap-3 text-center px-6">
+      <div class="anim-hop">
+        <svg class="w-24 h-24 drop-shadow-md" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M31 48 L22 18 L48 34 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M89 48 L98 18 L72 34 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M31 41 L26 24 L42 35 Z" fill="#FF6BCE"/>
+          <path d="M89 41 L94 24 L78 35 Z" fill="#FF6BCE"/>
+          <ellipse cx="60" cy="68" rx="40" ry="34" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4"/>
+          <ellipse cx="42" cy="74" rx="8" ry="4.5" fill="#FF6BCE" opacity="0.55"/>
+          <ellipse cx="78" cy="74" rx="8" ry="4.5" fill="#FF6BCE" opacity="0.55"/>
+          <circle cx="44" cy="64" r="5.5" fill="#1E1B4B"/>
+          <circle cx="76" cy="64" r="5.5" fill="#1E1B4B"/>
+          <circle cx="42.5" cy="62" r="2" fill="#FFFFFF"/>
+          <circle cx="74.5" cy="62" r="2" fill="#FFFFFF"/>
+          <path d="M53 72 Q56.5 76 60 72 Q63.5 76 67 72" stroke="#1E1B4B" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M60 22 L63 30 L71 33 L63 36 L60 44 L57 36 L49 33 L57 30 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="font-display text-2xl sm:text-3xl font-bold text-ink">
+        Rear <span class="text-brand-pink">OfficiaL</span>
+      </div>
+      <div class="w-44 h-3 rounded-full bg-white dark:bg-brand-cardDark border-2 border-brand-ink dark:border-brand-purple overflow-hidden">
+        <div id="loader-bar" class="h-full rounded-full bg-gradient-to-r from-brand-purple via-brand-pink to-brand-sky transition-all duration-300" style="width: 35%;"></div>
+      </div>
+      <p class="text-xs font-bold text-muted-ink">Menyiapkan panel & hewan lucu... ✨</p>
     </div>
-  </section>
+  </div>
 
-  <!-- Metode Pembayaran -->
-  <section id="pembayaran" class="py-10 px-4 bg-gradient-to-br from-purple-50 to-white dark:bg-gradient-to-br dark:from-primary-dark dark:to-primary border-t border-purple-200 dark:border-purple-600">
-    <div class="max-w-xl mx-auto space-y-6">
+  <!-- Custom Cursor Desktop -->
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
 
-      <h2 class="text-xl font-semibold text-primary dark:text-semi-purple text-center">Metode Pembayaran</h2>
+  <!-- Ambient Sparkle / Sakura Canvas -->
+  <canvas id="sparkle-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></canvas>
 
-     <!-- QRIS -->
-<div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
-  <h3 class="font-bold text-primary dark:text-semi-purple">QRIS</h3>
-  <p class="text-sm text-gray-700 dark:text-gray-300">Scan kode QR di bawah ini:</p>
+  <!-- Toast Notification Stack (Pengganti alert()) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[115] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4" aria-live="polite"></div>
 
-  <img id="qrisImage"
-       src="https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg"
-       class="w-full max-w-xs mx-auto border-4 border-semi-purple rounded mt-2 shadow">
+  <!-- =====================================================================
+       NAVBAR MODERN (Glass Floating + Mobile Drawer + Dark Mode & SFX)
+       ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3">
+    <nav class="nav-glass max-w-7xl mx-auto rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-2" aria-label="Navigasi Utama">
+      <!-- Logo & Brand Asli -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="relative">
+          <img
+            src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+            alt="Logo Rear OfficiaL"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/8B5CF6/FFFFFF?text=RO';"
+            class="w-10 h-10 rounded-full object-cover border-2 border-brand-ink dark:border-brand-yellow shadow-sm group-hover:rotate-6 transition-transform"
+          />
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-brand-mint border-2 border-brand-ink dark:border-brand-night" title="Online"></span>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-bold text-base sm:text-lg text-ink">
+            Rear <span class="text-brand-purple dark:text-brand-pink">OfficiaL</span>
+          </span>
+          <span class="font-jp text-[10px] font-bold text-brand-pink dark:text-brand-mint tracking-wider">ホスティング公式</span>
+        </div>
+      </a>
 
-  <!-- Tombol Unduh -->
-  <button
-    onclick="forceDownloadQRIS()"
-    class="mt-4 w-full bg-semi-purple text-white py-2 px-4 rounded-lg shadow hover:bg-primary transition">
-    Unduh QRIS
-  </button>
-</div>
+      <!-- Menu Desktop (mempertahankan seluruh link asli + Galeri) -->
+      <ul class="hidden lg:flex items-center gap-1">
+        <li><a href="#about" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-purple/15 transition">About</a></li>
+        <li><a href="#kontak" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-pink/15 transition">Kontak</a></li>
+        <li><a href="#produk" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-sky/15 transition">Produk</a></li>
+        <li><a href="#harga" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-yellow/25 transition">Pesan</a></li>
+        <li><a href="#pembayaran" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-mint/25 transition">Pembayaran</a></li>
+        <li><a href="#galeri" class="px-3.5 py-1.5 rounded-full font-display font-medium text-sm text-ink hover:bg-brand-orange/20 transition">Galeri</a></li>
+      </ul>
 
-<script>
-function forceDownloadQRIS() {
-  const img = document.getElementById("qrisImage");
+      <!-- Kontrol Kanan -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Toggle Efek Suara Web Audio API -->
+        <button
+          type="button"
+          @click="toggleSfx()"
+          :title="sfxEnabled ? 'Matikan Efek Suara' : 'Aktifkan Efek Suara'"
+          aria-label="Toggle Efek Suara"
+          class="w-10 h-10 rounded-full surface-card border-2 border-brand-ink dark:border-brand-purple flex items-center justify-center text-ink hover:bg-brand-mint/30 transition"
+        >
+          <i class="fas" :class="sfxEnabled ? 'fa-volume-high text-brand-purple dark:text-brand-mint' : 'fa-volume-xmark text-muted-ink'"></i>
+        </button>
 
-  // Buat canvas
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
+        <!-- Toggle Dark Mode -->
+        <button
+          type="button"
+          @click="toggleDarkMode()"
+          aria-label="Toggle Mode Gelap dan Terang"
+          class="h-10 px-3 sm:px-3.5 rounded-full border-2 border-brand-ink dark:border-white flex items-center gap-1.5 font-display font-semibold text-xs sm:text-sm transition transform hover:scale-105"
+          :class="darkMode ? 'bg-brand-purple text-white' : 'bg-brand-yellow text-brand-ink'"
+        >
+          <i class="fas" :class="darkMode ? 'fa-sun text-brand-yellow' : 'fa-moon text-brand-ink'"></i>
+          <span class="hidden sm:inline" x-text="darkMode ? 'Mode Terang' : 'Mode Gelap'">Mode Gelap</span>
+        </button>
 
-  // Set ukuran canvas sesuai gambar
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-
-  // Gambar ulang gambar ke canvas
-  ctx.drawImage(img, 0, 0);
-
-  // Convert jadi Base64 PNG
-  const dataURL = canvas.toDataURL("image/png");
-
-  // Download paksa
-  const link = document.createElement("a");
-  link.href = dataURL;
-  link.download = "QRIS-rulzz.png";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
-</script>
-
-
-
-      <!-- DANA -->
-      <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
-        <h3 class="font-bold text-primary dark:text-semi-purple">DANA</h3>
-        <p class="text-gray-700 dark:text-gray-300">Nomor: <span>083839976528</span></p>
-        <button onclick="navigator.clipboard.writeText('083839976528'); alert('Nomor disalin!');"
-                class="mt-2 px-3 py-1 bg-gradient-to-r from-semi-purple to-primary text-white rounded text-sm">
-          Salin
+        <!-- Tombol Menu Mobile -->
+        <button
+          type="button"
+          @click="mobileMenuOpen = !mobileMenuOpen; playCuteSfx('pop')"
+          :aria-expanded="mobileMenuOpen"
+          aria-label="Buka Menu Navigasi"
+          class="lg:hidden w-10 h-10 rounded-full bg-brand-sky border-2 border-brand-ink dark:border-white flex items-center justify-center text-brand-ink"
+        >
+          <i class="fas text-base" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
         </button>
       </div>
+    </nav>
 
-      <!-- OVO -->
-      <div class="bg-white dark:bg-primary-light rounded-lg shadow-md p-4 border-l-4 border-semi-purple">
-        <h3 class="font-bold text-primary dark:text-semi-purple">OVO</h3>
-        <p class="text-gray-700 dark:text-gray-300">Nomor: <span>083839976528</span></p>
-        <button onclick="navigator.clipboard.writeText('083839976528'); alert('Nomor disalin!');"
-                class="mt-2 px-3 py-1 bg-gradient-to-r from-semi-purple to-primary text-white rounded text-sm">
-          Salin
-        </button>
+    <!-- Collapsible Mobile Menu Drawer -->
+    <div
+      x-show="mobileMenuOpen"
+      x-cloak
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 -translate-y-2 scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+      x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
+      class="lg:hidden max-w-7xl mx-auto mt-2"
+    >
+      <div class="nav-glass rounded-3xl p-3.5 grid grid-cols-2 gap-2.5">
+        <a href="#about" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-purple/20 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">✨ About</a>
+        <a href="#kontak" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-pink/20 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">📞 Kontak</a>
+        <a href="#produk" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-sky/20 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">🚀 Produk</a>
+        <a href="#harga" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-yellow/30 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">🛒 Pesan</a>
+        <a href="#pembayaran" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-mint/30 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">💳 Pembayaran</a>
+        <a href="#galeri" @click="mobileMenuOpen = false" class="sticker-pill bg-brand-orange/25 rounded-2xl p-3 text-center font-display font-semibold text-sm text-ink">🎨 Galeri</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-20">
+    <!-- =====================================================================
+         HERO SECTION: Identitas Rear OfficiaL + Animasi Kartun/Anime
+         ===================================================================== -->
+    <section class="hero-bg relative pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-24 overflow-hidden">
+      <div class="anime-rays absolute -inset-24 opacity-45 pointer-events-none" aria-hidden="true"></div>
+      <div class="halftone-dots absolute inset-0 opacity-60 pointer-events-none" aria-hidden="true"></div>
+
+      <!-- Dekorasi Awan & Bintang dengan Parallax Mouse -->
+      <svg data-parallax="0.03" class="hidden sm:block absolute top-24 left-4 lg:left-10 w-28 opacity-90 anim-float pointer-events-none" viewBox="0 0 120 64" aria-hidden="true">
+        <path d="M26 52 H96 A18 18 0 0 0 94 17 A24 24 0 0 0 49 12 A20 20 0 0 0 20 30 A16 16 0 0 0 26 52 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="52" cy="36" r="2.4" fill="#1E1B4B"/><circle cx="70" cy="36" r="2.4" fill="#1E1B4B"/>
+        <path d="M57 41 Q61 45 65 41" stroke="#FF6BCE" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      </svg>
+      <svg data-parallax="-0.035" class="hidden md:block absolute top-28 right-8 w-24 opacity-90 anim-float-alt pointer-events-none" viewBox="0 0 120 64" aria-hidden="true">
+        <path d="M26 52 H96 A18 18 0 0 0 94 17 A24 24 0 0 0 49 12 A20 20 0 0 0 20 30 A16 16 0 0 0 26 52 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="3.5" stroke-linejoin="round"/>
+      </svg>
+      <svg data-parallax="0.055" class="absolute bottom-20 left-[6%] w-8 anim-twinkle pointer-events-none" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2 L24.5 15.5 L38 20 L24.5 24.5 L20 38 L15.5 24.5 L2 20 L15.5 15.5 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <svg data-parallax="-0.05" class="absolute top-28 right-[36%] w-7 anim-twinkle pointer-events-none" style="animation-delay:0.9s" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2 L24.5 15.5 L38 20 L24.5 24.5 L20 38 L15.5 24.5 L2 20 L15.5 15.5 Z" fill="#6EE7B7" stroke="#1E1B4B" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+
+      <!-- Floating Cute Emojis -->
+      <span data-parallax="0.04" class="hidden lg:block absolute bottom-28 right-[42%] text-3xl anim-float-alt pointer-events-none select-none" aria-hidden="true">🌸</span>
+      <span data-parallax="-0.04" class="hidden lg:block absolute top-44 left-[44%] text-2xl anim-float pointer-events-none select-none" aria-hidden="true">⚡</span>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Kiri: Identitas Brand Rear OfficiaL -->
+          <div class="lg:col-span-7 text-center lg:text-left space-y-5">
+            <!-- Badge Status & Logo Asli -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <div class="inline-flex items-center gap-2 sticker-pill bg-white dark:bg-brand-cardDark rounded-full px-4 py-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-mint animate-pulse"></span>
+                <span class="font-display font-semibold text-xs sm:text-sm text-ink">500+ Testimoni Asli</span>
+                <span class="font-jp text-[11px] font-bold bg-brand-yellow text-brand-ink px-2 py-0.5 rounded-full">信頼</span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 sticker-pill bg-brand-pink text-brand-ink rounded-full px-3.5 py-1.5 font-display font-semibold text-xs sm:text-sm">
+                <span>Admin Soft Spoken</span>
+                <span aria-hidden="true">💖</span>
+              </div>
+            </div>
+
+            <!-- Avatar Asli Rear OfficiaL + Judul Utama -->
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
+              <div class="relative shrink-0">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1.5 bg-gradient-to-tr from-brand-purple via-brand-pink to-brand-yellow border-3 border-brand-ink shadow-[0_6px_0_var(--shadow)] anim-float">
+                  <img
+                    src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+                    alt="Foto Profil Rear OfficiaL"
+                    onerror="this.onerror=null;this.src='https://placehold.co/160x160/8B5CF6/FFFFFF?text=Rear+Official';"
+                    class="w-full h-full rounded-full object-cover border-2 border-white"
+                  />
+                </div>
+                <span class="absolute -top-2 -right-2 text-2xl anim-twinkle select-none" aria-hidden="true">👑</span>
+              </div>
+              <div>
+                <h1 class="font-display font-bold text-4xl sm:text-5xl xl:text-6xl leading-[1.06] tracking-tight">
+                  <span class="text-ink">Rear</span>
+                  <span class="text-brand-pink title-stroke ml-1.5">OfficiaL</span>
+                </h1>
+                <p class="font-display font-semibold text-lg sm:text-xl text-brand-purple dark:text-brand-sky mt-2">
+                  Solusi Hosting Terbaik Untukmu 🔥
+                </p>
+              </div>
+            </div>
+
+            <p class="text-base sm:text-lg font-bold text-muted-ink max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Toko digital marketplace hosting lengkap: Panel Pterodactyl, PT Panel, Admin Panel, Reseller Panel, Bot WhatsApp, VPS, domain, hingga akun cloud — harga termurah dengan kualitas gaharr! 🤑
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+              <a href="#harga" onclick="playCuteSfx('chime')" class="btn-bubbly bg-gradient-to-r from-brand-purple to-brand-pink text-white px-7 py-3.5 text-base">
+                <i class="fas fa-cart-shopping"></i>
+                <span>Pesan Sekarang</span>
+              </a>
+              <a href="#produk" onclick="playCuteSfx('pop')" class="btn-bubbly bg-brand-yellow text-brand-ink px-6 py-3.5 text-base">
+                <i class="fas fa-boxes-stacked"></i>
+                <span>Lihat Produk</span>
+              </a>
+              <a href="https://whatsapp.com/channel/0029Vb5ms4s59PwV7SyzEX2u" target="_blank" rel="noopener noreferrer" class="btn-bubbly bg-brand-mint text-brand-ink px-5 py-3.5 text-base">
+                <i class="fab fa-whatsapp text-lg"></i>
+                <span>Saluran Info</span>
+              </a>
+            </div>
+
+            <!-- Statistik Mini Playful -->
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0 pt-2">
+              <div class="sticker-card !rounded-2xl p-3 text-center !shadow-[0_4px_0_var(--shadow)]">
+                <div class="font-display font-bold text-xl sm:text-2xl text-brand-purple dark:text-brand-yellow">500+</div>
+                <div class="text-[11px] font-extrabold text-muted-ink">Testimoni</div>
+              </div>
+              <div class="sticker-card !rounded-2xl p-3 text-center !shadow-[0_4px_0_var(--shadow)]">
+                <div class="font-display font-bold text-xl sm:text-2xl text-brand-pink">Rp1rb</div>
+                <div class="text-[11px] font-extrabold text-muted-ink">Mulai Dari</div>
+              </div>
+              <div class="sticker-card !rounded-2xl p-3 text-center !shadow-[0_4px_0_var(--shadow)]">
+                <div class="font-display font-bold text-xl sm:text-2xl text-brand-sky dark:text-brand-mint">24/7</div>
+                <div class="text-[11px] font-extrabold text-muted-ink">Stabil & Cepat</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Panggung Maskot Interaktif (Kucing, Shiba, Karakter Anime Hoshi) -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="relative w-full max-w-sm">
+              <!-- Speech Bubble Maskot -->
+              <div class="sticker-pill bg-white dark:bg-brand-cardDark rounded-2xl px-4 py-2.5 text-center mb-3 relative">
+                <p class="font-display font-semibold text-sm text-ink" x-text="mascotSpeech"></p>
+                <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-white dark:bg-brand-cardDark border-r-2 border-b-2 border-brand-ink dark:border-brand-purple rotate-45"></span>
+              </div>
+
+              <!-- Kartu Stage Maskot -->
+              <div
+                @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['✨','💖','⭐','🐾'])"
+                class="sticker-card holo-card p-6 bg-gradient-to-br from-white via-purple-50 to-pink-50 dark:from-brand-cardDark dark:via-purple-950/70 dark:to-indigo-950/80 cursor-pointer select-none"
+                title="Klik maskot untuk berinteraksi!"
+              >
+                <div class="holo-sheen"></div>
+                <span class="jp-vertical absolute right-3 top-4 text-xs font-black text-brand-purple/40 dark:text-brand-mint/40 select-none">マスコット</span>
+
+                <!-- Maskot 1: Mochi (Kucing Lucu) -->
+                <div x-show="heroMascot === 'mochi'" x-transition class="flex flex-col items-center">
+                  <svg class="w-56 h-56 drop-shadow-md" viewBox="0 0 220 220" fill="none" aria-label="Ilustrasi Mochi si Kucing Lucu">
+                    <!-- Ekor goyang -->
+                    <path class="tail-wag" d="M148 164 Q188 156 184 120 Q180 96 164 106" stroke="#1E1B4B" stroke-width="14" stroke-linecap="round"/>
+                    <path class="tail-wag" d="M148 164 Q188 156 184 120 Q180 96 164 106" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Badan -->
+                    <ellipse cx="108" cy="158" rx="48" ry="38" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5"/>
+                    <!-- Syal ungu-pink -->
+                    <path d="M68 134 Q108 150 148 134 L144 150 Q108 164 72 150 Z" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M124 146 L138 176 L118 178 L112 150 Z" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Kepala -->
+                    <g class="ear-sway">
+                      <path d="M68 82 L54 32 L92 58 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
+                      <path d="M68 72 L60 44 L82 60 Z" fill="#FF6BCE"/>
+                      <path d="M148 82 L162 32 L124 58 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
+                      <path d="M148 72 L156 44 L134 60 Z" fill="#FF6BCE"/>
+                    </g>
+                    <ellipse cx="108" cy="96" rx="52" ry="44" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5"/>
+                    <!-- Poni gradasi anime kecil -->
+                    <path d="M98 54 L108 72 L118 54" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Pipi merona -->
+                    <ellipse cx="80" cy="106" rx="10" ry="6" fill="#FF6BCE" opacity="0.55"/>
+                    <ellipse cx="136" cy="106" rx="10" ry="6" fill="#FF6BCE" opacity="0.55"/>
+                    <!-- Mata berkedip -->
+                    <g class="eye-blink">
+                      <circle cx="86" cy="95" r="8" fill="#1E1B4B"/>
+                      <circle cx="83" cy="92" r="3" fill="#FFFFFF"/>
+                      <circle cx="88" cy="98" r="1.5" fill="#FF6BCE"/>
+                      <circle cx="130" cy="95" r="8" fill="#1E1B4B"/>
+                      <circle cx="127" cy="92" r="3" fill="#FFFFFF"/>
+                      <circle cx="132" cy="98" r="1.5" fill="#FF6BCE"/>
+                    </g>
+                    <!-- Hidung & mulut imut -->
+                    <polygon points="108,101 103,107 113,107" fill="#FF6BCE"/>
+                    <path d="M98 111 Q103 118 108 111 Q113 118 118 111" stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Kumis -->
+                    <path d="M52 98 L68 101 M50 107 L66 106 M148 101 L164 98 M150 106 L166 107" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Lencana Bintang di Dahi -->
+                    <path d="M40 50 L44 60 L54 64 L44 68 L40 78 L36 68 L26 64 L36 60 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.5" stroke-linejoin="round" class="anim-twinkle"/>
+                    <!-- Kaki -->
+                    <ellipse cx="86" cy="192" rx="16" ry="10" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                    <ellipse cx="130" cy="192" rx="16" ry="10" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                  </svg>
+                  <div class="font-display font-bold text-lg text-ink">Mochi the Neko</div>
+                  <div class="text-xs font-extrabold text-brand-pink">Klik aku buat lompat! 🐾</div>
+                </div>
+
+                <!-- Maskot 2: Kibo (Anjing Shiba Lucu) -->
+                <div x-show="heroMascot === 'kibo'" x-cloak x-transition class="flex flex-col items-center">
+                  <svg class="w-56 h-56 drop-shadow-md" viewBox="0 0 220 220" fill="none" aria-label="Ilustrasi Kibo si Shiba Kartun">
+                    <path class="tail-wag" d="M150 156 Q190 144 176 112 Q166 96 154 114" stroke="#1E1B4B" stroke-width="14" stroke-linecap="round"/>
+                    <path class="tail-wag" d="M150 156 Q190 144 176 112 Q166 96 154 114" stroke="#FB923C" stroke-width="8" stroke-linecap="round"/>
+                    <ellipse cx="108" cy="158" rx="48" ry="38" fill="#FB923C" stroke="#1E1B4B" stroke-width="5"/>
+                    <ellipse cx="108" cy="166" rx="28" ry="26" fill="#FFF7ED"/>
+                    <!-- Kalung biru & lonceng kuning -->
+                    <path d="M68 134 Q108 152 148 134 L144 146 Q108 162 72 146 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="3.5"/>
+                    <circle cx="108" cy="152" r="9" fill="#FACC15" stroke="#1E1B4B" stroke-width="3.5"/>
+                    <!-- Telinga -->
+                    <g class="ear-sway">
+                      <path d="M68 80 L50 38 L92 58 Z" fill="#FB923C" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
+                      <path d="M68 70 L58 49 L82 60 Z" fill="#FFF7ED"/>
+                      <path d="M148 80 L166 38 L124 58 Z" fill="#FB923C" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
+                      <path d="M148 70 L158 49 L134 60 Z" fill="#FFF7ED"/>
+                    </g>
+                    <!-- Kepala -->
+                    <ellipse cx="108" cy="96" rx="54" ry="44" fill="#FB923C" stroke="#1E1B4B" stroke-width="5"/>
+                    <path d="M58 104 Q72 80 108 92 Q144 80 158 104 Q152 138 108 138 Q64 138 58 104 Z" fill="#FFF7ED"/>
+                    <!-- Alis bulat khas Shiba -->
+                    <circle cx="88" cy="78" r="5" fill="#FFF7ED"/>
+                    <circle cx="128" cy="78" r="5" fill="#FFF7ED"/>
+                    <ellipse cx="78" cy="110" rx="10" ry="6" fill="#FF6BCE" opacity="0.5"/>
+                    <ellipse cx="138" cy="110" rx="10" ry="6" fill="#FF6BCE" opacity="0.5"/>
+                    <g class="eye-blink">
+                      <circle cx="86" cy="96" r="7.5" fill="#1E1B4B"/>
+                      <circle cx="83.5" cy="93.5" r="2.8" fill="#FFFFFF"/>
+                      <circle cx="130" cy="96" r="7.5" fill="#1E1B4B"/>
+                      <circle cx="127.5" cy="93.5" r="2.8" fill="#FFFFFF"/>
+                    </g>
+                    <ellipse cx="108" cy="105" rx="7" ry="5" fill="#1E1B4B"/>
+                    <path d="M98 113 Q108 126 118 113" stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round" fill="#FF6BCE"/>
+                    <ellipse cx="86" cy="192" rx="16" ry="10" fill="#FFF7ED" stroke="#1E1B4B" stroke-width="4.5"/>
+                    <ellipse cx="130" cy="192" rx="16" ry="10" fill="#FFF7ED" stroke="#1E1B4B" stroke-width="4.5"/>
+                  </svg>
+                  <div class="font-display font-bold text-lg text-ink">Kibo the Shiba</div>
+                  <div class="text-xs font-extrabold text-brand-orange">Admin CS ramah & sigap! 🐕</div>
+                </div>
+
+                <!-- Maskot 3: Hoshi (Karakter Fantasi Anime Orisinal) -->
+                <div x-show="heroMascot === 'hoshi'" x-cloak x-transition class="flex flex-col items-center">
+                  <svg class="w-56 h-56 drop-shadow-md" viewBox="0 0 220 220" fill="none" aria-label="Ilustrasi Hoshi Karakter Fantasi Anime">
+                    <!-- Halo bintang -->
+                    <ellipse cx="110" cy="36" rx="34" ry="8" stroke="#FACC15" stroke-width="5" fill="none" class="anim-float"/>
+                    <!-- Sayap kecil awan -->
+                    <path d="M58 144 Q24 128 32 104 Q48 110 66 128" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M162 144 Q196 128 188 104 Q172 110 154 128" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Rambut belakang anime -->
+                    <path d="M56 96 Q48 158 66 184 Q88 168 110 172 Q132 168 154 184 Q172 158 164 96 Q156 46 110 46 Q64 46 56 96 Z" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Jubah / outfit chibi -->
+                    <path d="M74 140 L64 192 Q110 202 156 192 L146 140 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M74 140 Q110 162 146 140 L142 158 Q110 176 78 158 Z" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5"/>
+                    <path d="M110 148 L114 156 L122 160 L114 164 L110 172 L106 164 L98 160 L106 156 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.5"/>
+                    <!-- Wajah -->
+                    <ellipse cx="110" cy="100" rx="40" ry="38" fill="#FFE6D5" stroke="#1E1B4B" stroke-width="4.5"/>
+                    <!-- Poni rambut anime pastel -->
+                    <path d="M68 92 Q74 52 110 50 Q146 52 152 92 Q138 72 128 94 Q118 70 110 92 Q98 68 88 94 Q78 74 68 92 Z" fill="#A78BFA" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Jepit bintang -->
+                    <path d="M138 68 L141 75 L148 78 L141 81 L138 88 L135 81 L128 78 L135 75 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2"/>
+                    <!-- Mata anime berkilau -->
+                    <g class="eye-blink">
+                      <ellipse cx="92" cy="106" rx="9" ry="11" fill="#1E1B4B"/>
+                      <ellipse cx="92" cy="110" rx="6" ry="5" fill="#FF6BCE"/>
+                      <circle cx="89" cy="102" r="3.5" fill="#FFFFFF"/>
+                      <circle cx="95" cy="108" r="1.6" fill="#FFFFFF"/>
+                      <ellipse cx="128" cy="106" rx="9" ry="11" fill="#1E1B4B"/>
+                      <ellipse cx="128" cy="110" rx="6" ry="5" fill="#38BDF8"/>
+                      <circle cx="125" cy="102" r="3.5" fill="#FFFFFF"/>
+                      <circle cx="131" cy="108" r="1.6" fill="#FFFFFF"/>
+                    </g>
+                    <ellipse cx="78" cy="118" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
+                    <ellipse cx="142" cy="118" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
+                    <path d="M104 122 Q110 128 116 122" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Tongkat bintang -->
+                    <line x1="168" y1="126" x2="184" y2="178" stroke="#1E1B4B" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M168 106 L173 120 L187 125 L173 130 L168 144 L163 130 L149 125 L163 120 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="3" stroke-linejoin="round" class="anim-twinkle"/>
+                  </svg>
+                  <div class="font-display font-bold text-lg text-ink">Hoshi the Guardian</div>
+                  <div class="text-xs font-extrabold text-brand-purple dark:text-brand-mint">Penjaga Cloud Rear OfficiaL 🌟</div>
+                </div>
+              </div>
+
+              <!-- Switcher Maskot -->
+              <div class="flex items-center justify-center gap-2 mt-4">
+                <button
+                  type="button"
+                  @click="switchHeroMascot('mochi', $event)"
+                  class="sticker-pill rounded-full px-3.5 py-1.5 font-display font-semibold text-xs transition"
+                  :class="heroMascot === 'mochi' ? 'bg-brand-pink text-brand-ink' : 'surface-card text-ink'"
+                >🐱 Mochi</button>
+                <button
+                  type="button"
+                  @click="switchHeroMascot('kibo', $event)"
+                  class="sticker-pill rounded-full px-3.5 py-1.5 font-display font-semibold text-xs transition"
+                  :class="heroMascot === 'kibo' ? 'bg-brand-orange text-brand-ink' : 'surface-card text-ink'"
+                >🐕 Kibo</button>
+                <button
+                  type="button"
+                  @click="switchHeroMascot('hoshi', $event)"
+                  class="sticker-pill rounded-full px-3.5 py-1.5 font-display font-semibold text-xs transition"
+                  :class="heroMascot === 'hoshi' ? 'bg-brand-purple text-white' : 'surface-card text-ink'"
+                >🌟 Hoshi</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Sosial Media -->
-        <div>
-          <h3 class="text-lg font-semibold mb-4">Ikuti Kami</h3>
-          <div class="flex justify-center md:justify-start space-x-5">
-            <a href="mailto:rearstore4@gmail.com" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="Email">
+      <!-- Divider gelombang kartun halus -->
+      <div class="absolute bottom-0 left-0 right-0 leading-none pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 70" class="w-full h-10 sm:h-14" preserveAspectRatio="none">
+          <path d="M0,32 C220,76 420,-4 720,34 C1020,72 1240,6 1440,36 L1440,70 L0,70 Z" fill="var(--bg-soft-purple)"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MARQUEE STIKER PRODUK BERJALAN
+         ===================================================================== -->
+    <div class="marquee-wrap bg-brand-ink text-white border-y-4 border-brand-yellow py-3 overflow-hidden select-none">
+      <div class="marquee-track font-display font-semibold text-sm sm:text-base tracking-wide">
+        <div class="flex items-center gap-8 pr-8">
+          <span class="flex items-center gap-2"><span class="text-brand-yellow">★</span> Panel Pterodactyl Stabil</span>
+          <span class="flex items-center gap-2"><span class="text-brand-pink">❤</span> 500+ Testimoni Asli</span>
+          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp1.000/hari</span>
+          <span class="flex items-center gap-2"><span class="text-brand-sky">⚡</span> PT / Admin / Reseller Panel</span>
+          <span class="flex items-center gap-2"><span class="text-brand-orange">🔥</span> Kualitas Gaharr Harga Termurah</span>
+          <span class="flex items-center gap-2"><span class="text-brand-yellow">💳</span> QRIS • DANA • OVO</span>
+        </div>
+        <div class="flex items-center gap-8 pr-8" aria-hidden="true">
+          <span class="flex items-center gap-2"><span class="text-brand-yellow">★</span> Panel Pterodactyl Stabil</span>
+          <span class="flex items-center gap-2"><span class="text-brand-pink">❤</span> 500+ Testimoni Asli</span>
+          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp1.000/hari</span>
+          <span class="flex items-center gap-2"><span class="text-brand-sky">⚡</span> PT / Admin / Reseller Panel</span>
+          <span class="flex items-center gap-2"><span class="text-brand-orange">🔥</span> Kualitas Gaharr Harga Termurah</span>
+          <span class="flex items-center gap-2"><span class="text-brand-yellow">💳</span> QRIS • DANA • OVO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         ABOUT, GRUB, SALURAN & PARTNER SECTION (#about)
+         Seluruh teks, gambar & link asli dipertahankan 100%!
+         ===================================================================== -->
+    <section id="about" class="sec-purple relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-6xl mx-auto space-y-12">
+        <!-- Heading About + Copy Asli -->
+        <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 sticker-pill bg-brand-yellow text-brand-ink rounded-full px-4 py-1 font-display font-semibold text-xs uppercase tracking-wider">
+              <span>Tentang Kami</span>
+              <span class="font-jp">私たちについて</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+              Kenalan dengan <span class="text-brand-purple dark:text-brand-pink">Rear OfficiaL</span> ✨
+            </h2>
+            <div class="sticker-card p-6 sm:p-7 relative">
+              <p class="text-base sm:text-lg font-semibold text-muted-ink leading-relaxed text-left sm:text-justify">
+                Rear OfficiaL merupakan sebuah toko digital marketplace online yang menyediakan berbagai kebutuhan hosting, di mulai dari panel, vps, domain, subdomain, jasa jasa, akun cloud, dan lain sebagainya. Rear OfficiaL selalu menyediakan barang barang dengan harga termurah tetapi dengan kualitas yang gaharr🤑. Rear OfficiaL sudah mempunyai 500+ testimoni.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-purple/15 text-brand-purple dark:text-purple-200 border border-brand-purple/30">#PanelPterodactyl</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-pink/15 text-brand-pink border border-brand-pink/30">#VPS</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-sky/15 text-sky-600 dark:text-brand-sky border border-brand-sky/30">#Domain</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-mint/25 text-emerald-700 dark:text-brand-mint border border-brand-mint/40">#AkunCloud</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-orange/20 text-orange-700 dark:text-brand-orange border border-brand-orange/40">#500Testimoni</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kelinci Kartun Sora + 3 Highlight Mini -->
+          <div class="lg:col-span-5 flex flex-col items-center gap-4">
+            <div class="sticker-card bg-gradient-to-br from-sky-100 via-white to-pink-100 dark:from-sky-950 dark:via-brand-cardDark dark:to-purple-950 p-5 w-full max-w-sm text-center cursor-pointer"
+                 @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🐰','🥕','☁️','✨'])">
+              <svg class="w-36 h-36 mx-auto anim-hop" viewBox="0 0 180 180" fill="none" aria-label="Ilustrasi Sora si Kelinci">
+                <!-- Telinga panjang -->
+                <g class="ear-sway">
+                  <ellipse cx="68" cy="48" rx="14" ry="34" transform="rotate(-12 68 48)" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                  <ellipse cx="68" cy="50" rx="7" ry="22" transform="rotate(-12 68 50)" fill="#FF6BCE"/>
+                  <ellipse cx="112" cy="48" rx="14" ry="34" transform="rotate(12 112 48)" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                  <ellipse cx="112" cy="50" rx="7" ry="22" transform="rotate(12 112 50)" fill="#FF6BCE"/>
+                </g>
+                <!-- Pita biru langit -->
+                <path d="M52 74 Q64 62 72 78 Q58 84 52 74 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="3"/>
+                <circle cx="90" cy="108" r="46" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                <ellipse cx="64" cy="118" rx="9" ry="5" fill="#FF6BCE" opacity="0.55"/>
+                <ellipse cx="116" cy="118" rx="9" ry="5" fill="#FF6BCE" opacity="0.55"/>
+                <g class="eye-blink">
+                  <circle cx="72" cy="104" r="6.5" fill="#1E1B4B"/>
+                  <circle cx="70" cy="101.5" r="2.4" fill="#FFFFFF"/>
+                  <circle cx="108" cy="104" r="6.5" fill="#1E1B4B"/>
+                  <circle cx="106" cy="101.5" r="2.4" fill="#FFFFFF"/>
+                </g>
+                <polygon points="90,111 86,116 94,116" fill="#FF6BCE"/>
+                <path d="M82 120 Q86 125 90 120 Q94 125 98 120" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+                <!-- Awan kecil di bawah -->
+                <path d="M52 162 H128 A14 14 0 0 0 126 135 A20 20 0 0 0 88 130 A16 16 0 0 0 52 162 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" opacity="0.88"/>
+              </svg>
+              <div class="font-display font-bold text-lg text-ink mt-1">Sora si Kelinci Cloud</div>
+              <p class="text-xs font-bold text-muted-ink">“Server melompat cepat, harga tetap bersahabat!” 🥕</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Komunitas: Grub Rear OfficiaL, Saluran WA & Partner -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Grub Rear OfficiaL -->
+          <article class="reveal sticker-card p-6 flex flex-col justify-between bg-gradient-to-b from-white to-purple-50 dark:from-brand-cardDark dark:to-purple-950/50">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full bg-brand-purple text-white text-xs font-display font-semibold border-2 border-brand-ink">Grub Rear OfficiaL</span>
+                <span class="text-xs font-extrabold text-brand-pink">Admin Soft Spoken 💕</span>
+              </div>
+              <div class="flex items-center gap-3.5 mb-3">
+                <img
+                  src="https://image2url.com/images/1761237998200-21eaca7b-1b21-4f64-8c44-ad4c7147f757.jpeg"
+                  alt="Logo Grub JB REAR STORE GAG/PVB/FISHIT"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/96x96/8B5CF6/FFFFFF?text=JB';"
+                  class="w-14 h-14 rounded-2xl object-cover border-2 border-brand-ink shrink-0 shadow-sm"
+                />
+                <h3 class="font-display font-bold text-lg text-ink leading-tight">JB REAR STORE GAG/PVB/FISHIT</h3>
+              </div>
+              <p class="text-sm font-semibold text-muted-ink leading-relaxed mb-5">
+                Bergabunglah dengan grub resmi kami, bagi mas/mbak yang mau sell atau buy seputar Roblox bisa join, admin nya soft spoken dan baik.
+              </p>
+            </div>
+            <a
+              href="https://chat.whatsapp.com/FiOQN642lElGIZxzHso8SR"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-bubbly w-full bg-brand-purple text-white py-2.5 text-sm"
+            >
+              <i class="fab fa-whatsapp text-base"></i>
+              <span>Bergabung</span>
+            </a>
+          </article>
+
+          <!-- Saluran WhatsApp Rear OfficiaL -->
+          <article class="reveal sticker-card p-6 flex flex-col justify-between bg-gradient-to-b from-white to-pink-50 dark:from-brand-cardDark dark:to-pink-950/40" style="transition-delay: 80ms;">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full bg-brand-pink text-brand-ink text-xs font-display font-semibold border-2 border-brand-ink">Saluran Resmi</span>
+                <span class="text-xs font-extrabold text-brand-purple dark:text-brand-yellow">Promo & Info 📢</span>
+              </div>
+              <div class="flex items-center gap-3.5 mb-3">
+                <img
+                  src="https://image2url.com/images/1760794580782-c93a275b-c9ec-4e35-9474-e5e1121f0d3d.jpeg"
+                  alt="Logo Saluran Rear OfficiaL"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/96x96/FF6BCE/1E1B4B?text=CH';"
+                  class="w-14 h-14 rounded-2xl object-cover border-2 border-brand-ink shrink-0 shadow-sm"
+                />
+                <h3 class="font-display font-bold text-lg text-ink leading-tight">Saluran WhatsApp Rear OfficiaL</h3>
+              </div>
+              <p class="text-sm font-semibold text-muted-ink leading-relaxed mb-5">
+                Bergabunglah dengan saluran resmi kami untuk update terbaru, promo, dan informasi produk.
+              </p>
+            </div>
+            <a
+              href="https://whatsapp.com/channel/0029Vb5ms4s59PwV7SyzEX2u"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-bubbly w-full bg-brand-pink text-brand-ink py-2.5 text-sm"
+            >
+              <i class="fas fa-bullhorn"></i>
+              <span>Gabung Saluran</span>
+            </a>
+          </article>
+
+          <!-- Partner Rear OfficiaL -->
+          <article class="reveal sticker-card p-6 flex flex-col justify-between bg-gradient-to-b from-white to-amber-50 dark:from-brand-cardDark dark:to-amber-950/30" style="transition-delay: 160ms;">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full bg-brand-orange text-brand-ink text-xs font-display font-semibold border-2 border-brand-ink">Partner Resmi</span>
+                <span class="text-xs font-extrabold text-brand-orange">Terpercaya 🔥</span>
+              </div>
+              <div class="flex items-center gap-3.5 mb-3">
+                <img
+                  src="https://image2url.com/images/1760973491900-0bf454e6-da51-453a-ad88-403ad57b1648.jpg"
+                  alt="Logo Partner Grub WhatsApp Nusantara"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/96x96/FB923C/1E1B4B?text=NS';"
+                  class="w-14 h-14 rounded-2xl object-cover border-2 border-brand-ink shrink-0 shadow-sm"
+                />
+                <h3 class="font-display font-bold text-lg text-ink leading-tight">Grub WhatsApp Nusantara🔥</h3>
+              </div>
+              <p class="text-sm font-semibold text-muted-ink leading-relaxed mb-5">
+                Kami bekerja sama dengan partner terpercaya — banyak produk Hosting menarik di sana yang pastinya terbaik.
+              </p>
+            </div>
+            <a
+              href="https://chat.whatsapp.com/FUAtpYlPpy9LWR8H1JlTCZ?mode=wwc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-bubbly w-full bg-brand-orange text-brand-ink py-2.5 text-sm"
+            >
+              <i class="fas fa-handshake"></i>
+              <span>Bergabung</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         KONTAK REAR OFFICIAL (#kontak) — Bug anchor navbar diperbaiki!
+         ===================================================================== -->
+    <section id="kontak" class="sec-pink relative py-16 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal text-center mb-10 space-y-2">
+          <span class="inline-flex items-center gap-2 sticker-pill bg-white dark:bg-brand-cardDark rounded-full px-4 py-1 text-xs font-display font-bold text-brand-pink">
+            <span>Fast Response</span> <span>🐕</span>
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+            Kontak <span class="text-brand-pink">Rear OfficiaL</span>
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-muted-ink">Hubungi admin ramah kami kapan saja melalui WhatsApp resmi di bawah ini.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- WhatsApp Utama -->
+          <div class="reveal sticker-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-8 border-l-brand-mint">
+            <div class="flex items-center gap-4">
+              <div class="relative shrink-0">
+                <img
+                  src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+                  alt="Avatar WhatsApp Utama Rear OfficiaL"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/96x96/6EE7B7/1E1B4B?text=WA1';"
+                  class="w-16 h-16 rounded-full object-cover border-3 border-brand-ink shadow-sm"
+                />
+                <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-brand-mint border-2 border-brand-ink flex items-center justify-center text-xs text-brand-ink">
+                  <i class="fab fa-whatsapp font-bold"></i>
+                </span>
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-mint text-brand-ink text-[11px] font-extrabold mb-1 border border-brand-ink">Utama</span>
+                <h3 class="font-display font-bold text-lg text-ink">WhatsApp Utama</h3>
+                <p class="font-extrabold text-sm text-muted-ink tracking-wide">+6285857827027</p>
+              </div>
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <a href="https://wa.me/6285857827027" target="_blank" rel="noopener noreferrer" class="btn-bubbly flex-1 sm:flex-none bg-brand-mint text-brand-ink px-5 py-2.5 text-sm">
+                <i class="fab fa-whatsapp"></i>
+                <span>Hubungi</span>
+              </a>
+              <button type="button" onclick="copyTextSafe('+6285857827027', 'Nomor WA Utama')" class="sticker-pill flex-1 sm:flex-none surface-card text-ink rounded-full px-4 py-2 text-xs font-extrabold">
+                <i class="far fa-copy mr-1"></i> Salin
+              </button>
+            </div>
+          </div>
+
+          <!-- WhatsApp Cadangan -->
+          <div class="reveal sticker-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-8 border-l-brand-sky" style="transition-delay: 90ms;">
+            <div class="flex items-center gap-4">
+              <div class="relative shrink-0">
+                <img
+                  src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+                  alt="Avatar WhatsApp Cadangan Rear OfficiaL"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/96x96/38BDF8/1E1B4B?text=WA2';"
+                  class="w-16 h-16 rounded-full object-cover border-3 border-brand-ink shadow-sm"
+                />
+                <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-brand-sky border-2 border-brand-ink flex items-center justify-center text-xs text-brand-ink">
+                  <i class="fab fa-whatsapp font-bold"></i>
+                </span>
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-sky text-brand-ink text-[11px] font-extrabold mb-1 border border-brand-ink">Cadangan</span>
+                <h3 class="font-display font-bold text-lg text-ink">WhatsApp Cadangan</h3>
+                <p class="font-extrabold text-sm text-muted-ink tracking-wide">+6283119987259</p>
+              </div>
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <a href="https://wa.me/6283119987259" target="_blank" rel="noopener noreferrer" class="btn-bubbly flex-1 sm:flex-none bg-brand-sky text-brand-ink px-5 py-2.5 text-sm">
+                <i class="fab fa-whatsapp"></i>
+                <span>Hubungi</span>
+              </a>
+              <button type="button" onclick="copyTextSafe('+6283119987259', 'Nomor WA Cadangan')" class="sticker-pill flex-1 sm:flex-none surface-card text-ink rounded-full px-4 py-2 text-xs font-extrabold">
+                <i class="far fa-copy mr-1"></i> Salin
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PRODUK REAR OFFICIAL (#produk) — Interactive Kartun Product Cards
+         ===================================================================== -->
+    <section id="produk" class="sec-sky relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+      <div class="halftone-dots absolute inset-0 opacity-45 pointer-events-none" aria-hidden="true"></div>
+
+      <div class="relative max-w-6xl mx-auto">
+        <div class="reveal text-center max-w-2xl mx-auto mb-12 space-y-3">
+          <span class="inline-flex items-center gap-2 sticker-pill bg-brand-yellow text-brand-ink rounded-full px-4 py-1 text-xs font-display font-bold">
+            <span>Katalog Hosting</span>
+            <span class="font-jp">商品一覧</span>
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+            Produk <span class="text-brand-purple dark:text-brand-sky">Rear OfficiaL</span>
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-muted-ink">
+            Menyediakan Panel Pterodactyl berkualitas tinggi dengan performa stabil. Anda bisa membuat dan menjual bot WhatsApp, bot Telegram, dan lainnya.
+          </p>
+        </div>
+
+        <!-- Grid Kartu Produk Interaktif (klik untuk otomatis masuk ke kalkulator!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <template x-for="(prod, index) in products" :key="prod.id">
+            <article
+              class="reveal sticker-card holo-card p-6 flex flex-col justify-between bg-gradient-to-br dark:from-brand-cardDark dark:to-indigo-950/70"
+              :class="prod.bgLight"
+              :style="`transition-delay: ${index * 60}ms`"
+            >
+              <div class="holo-sheen"></div>
+              <div class="relative z-10">
+                <div class="flex items-start justify-between gap-2 mb-4">
+                  <span
+                    class="px-3 py-1 rounded-full text-xs font-display font-bold text-brand-ink border-2 border-brand-ink"
+                    :style="`background-color: ${prod.accent};`"
+                    x-text="prod.badge"
+                  ></span>
+                  <span class="font-jp text-xs font-black text-muted-ink/70" x-text="prod.jp"></span>
+                </div>
+
+                <h3 class="font-display font-bold text-2xl text-ink mb-1" x-text="prod.name"></h3>
+                <div class="flex items-baseline gap-1.5 mb-3">
+                  <span class="font-display font-bold text-3xl" :style="`color: ${prod.accent};`" x-text="prod.priceLabel"></span>
+                  <span class="text-xs font-extrabold text-muted-ink uppercase" x-show="prod.unit === 'selamanya'">• Selamanya</span>
+                </div>
+
+                <p class="text-sm font-semibold text-muted-ink leading-relaxed mb-4" x-text="prod.desc"></p>
+
+                <ul class="space-y-2 mb-6">
+                  <template x-for="perk in prod.perks" :key="perk">
+                    <li class="flex items-center gap-2 text-sm font-bold text-ink">
+                      <span class="w-5 h-5 rounded-full bg-brand-mint border-2 border-brand-ink flex items-center justify-center text-[10px] text-brand-ink shrink-0">
+                        <i class="fas fa-check"></i>
+                      </span>
+                      <span x-text="perk"></span>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                @click="selectProduct(prod.id)"
+                class="relative z-10 btn-bubbly w-full py-3 text-sm text-brand-ink"
+                :style="`background-color: ${prod.accent};`"
+              >
+                <i class="fas fa-bag-shopping"></i>
+                <span>Beli Produk Ini</span>
+              </button>
+            </article>
+          </template>
+
+          <!-- Kartu Ke-6: Maskot Bonus / Custom Request -->
+          <article class="reveal sticker-card p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-brand-purple via-brand-pink to-brand-orange text-white" style="transition-delay: 300ms;">
+            <svg class="w-24 h-24 mb-3 anim-float" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <circle cx="60" cy="60" r="46" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+              <path d="M60 28 L67 48 L88 55 L67 62 L60 82 L53 62 L32 55 L53 48 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="48" cy="92" r="3" fill="#FF6BCE"/>
+              <circle cx="72" cy="92" r="3" fill="#38BDF8"/>
+            </svg>
+            <h3 class="font-display font-bold text-2xl">Butuh Lainnya?</h3>
+            <p class="text-sm font-bold text-white/95 mt-1 mb-5">
+              Tersedia juga VPS, domain, subdomain, jasa-jasa, akun cloud, dan lainnya. Tanya langsung ke admin!
+            </p>
+            <a href="https://wa.me/6285857827027" target="_blank" rel="noopener noreferrer" class="btn-bubbly bg-white text-brand-ink px-6 py-2.5 text-sm">
+              <i class="fab fa-whatsapp text-emerald-600"></i>
+              <span>Tanya Admin</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         KALKULATOR HARGA & FORM PEMESANAN (#harga)
+         Semua fungsi perhitungan & nomor WA 6283839976528 dipertahankan!
+         ===================================================================== -->
+    <section id="harga" class="sec-yellow relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal text-center max-w-2xl mx-auto mb-12 space-y-2">
+          <span class="inline-flex items-center gap-2 sticker-pill bg-brand-purple text-white rounded-full px-4 py-1 text-xs font-display font-bold">
+            <span>Order Instan</span> <span>🐻</span>
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+            Kalkulator & <span class="text-brand-purple dark:text-brand-yellow">Form Pemesanan</span>
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-muted-ink">Pilih paket, lihat total otomatis, lalu langsung kirim format pesananmu ke WhatsApp resmi kami.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <!-- Kiri: Kalkulator Harga -->
+          <div class="reveal lg:col-span-5 sticker-card p-6 sm:p-7 relative">
+            <!-- Stiker Beruang Kecil Boba mengintip -->
+            <div class="absolute -top-9 right-5 w-16 h-16 pointer-events-none select-none anim-float-alt" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="26" cy="30" r="14" fill="#FB923C" stroke="#1E1B4B" stroke-width="4"/>
+                <circle cx="74" cy="30" r="14" fill="#FB923C" stroke="#1E1B4B" stroke-width="4"/>
+                <circle cx="26" cy="30" r="6" fill="#FDE68A"/>
+                <circle cx="74" cy="30" r="6" fill="#FDE68A"/>
+                <ellipse cx="50" cy="54" rx="34" ry="29" fill="#FB923C" stroke="#1E1B4B" stroke-width="4"/>
+                <ellipse cx="50" cy="62" rx="14" ry="10" fill="#FFF7ED"/>
+                <circle cx="38" cy="48" r="4.5" fill="#1E1B4B"/>
+                <circle cx="62" cy="48" r="4.5" fill="#1E1B4B"/>
+                <ellipse cx="50" cy="58" rx="4.5" ry="3.2" fill="#1E1B4B"/>
+                <path d="M44 65 Q50 70 56 65" stroke="#1E1B4B" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-2.5 mb-5">
+              <span class="w-10 h-10 rounded-2xl bg-brand-yellow border-2 border-brand-ink flex items-center justify-center text-brand-ink text-lg">
+                <i class="fas fa-calculator"></i>
+              </span>
+              <div>
+                <h3 class="font-display font-bold text-xl text-ink">Hitung Harga</h3>
+                <p class="text-xs font-bold text-muted-ink">Transparan tanpa biaya tersembunyi</p>
+              </div>
+            </div>
+
+            <label for="select-layanan" class="block font-display font-semibold text-sm text-ink mb-2">Pilih layanan:</label>
+            <select
+              id="select-layanan"
+              x-model="layanan"
+              @change="if(layanan === 'wa') hari = 1; if(layanan === 'ptero') gb = 1; playCuteSfx('pop')"
+              class="input-kawaii cursor-pointer"
+            >
+              <option value="pt">PT Panel - Rp25.000 (selamanya)</option>
+              <option value="admin">Admin Panel - Rp15.000 (selamanya)</option>
+              <option value="reseller">Reseller Panel - Rp7.000 (selamanya)</option>
+              <option value="wa">Bot WhatsApp - Rp1.000/hari</option>
+              <option value="ptero">Panel Pterodactyl - Rp1.000/GB</option>
+            </select>
+
+            <!-- Input Jumlah Hari (Bot WA) + Preset Cepat -->
+            <div x-show="layanan === 'wa'" x-cloak x-transition class="mt-5 space-y-2.5">
+              <label for="input-hari" class="block font-display font-semibold text-sm text-ink">Jumlah Hari:</label>
+              <input id="input-hari" type="number" x-model.number="hari" min="1" placeholder="Contoh: 7" class="input-kawaii" />
+              <div class="flex flex-wrap gap-2 pt-1">
+                <template x-for="d in [1, 3, 7, 14, 30]" :key="d">
+                  <button type="button" @click="hari = d; playCuteSfx('pop')"
+                    class="sticker-pill rounded-full px-3 py-1 text-xs font-extrabold"
+                    :class="hari === d ? 'bg-brand-mint text-brand-ink' : 'surface-card text-ink'"
+                    x-text="d + ' Hari'"></button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Input Jumlah GB RAM (Panel Pterodactyl) + Preset Cepat -->
+            <div x-show="layanan === 'ptero'" x-cloak x-transition class="mt-5 space-y-2.5">
+              <label for="input-gb" class="block font-display font-semibold text-sm text-ink">Jumlah GB RAM:</label>
+              <input id="input-gb" type="number" x-model.number="gb" min="1" placeholder="Contoh: 4" class="input-kawaii" />
+              <div class="flex flex-wrap gap-2 pt-1">
+                <template x-for="g in [1, 2, 4, 8, 16]" :key="g">
+                  <button type="button" @click="gb = g; playCuteSfx('pop')"
+                    class="sticker-pill rounded-full px-3 py-1 text-xs font-extrabold"
+                    :class="gb === g ? 'bg-brand-sky text-brand-ink' : 'surface-card text-ink'"
+                    x-text="g + ' GB'"></button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Struk Ringkasan Total -->
+            <div class="mt-6 rounded-2xl p-5 bg-gradient-to-br from-brand-purple/15 via-brand-pink/10 to-brand-sky/15 border-2 border-dashed border-brand-purple dark:border-brand-yellow">
+              <div class="flex items-center justify-between text-xs font-extrabold text-muted-ink mb-2">
+                <span>Paket Dipilih</span>
+                <span class="text-ink" x-text="selectedProduct.name"></span>
+              </div>
+              <div class="flex items-center justify-between text-xs font-extrabold text-muted-ink pb-3 border-b-2 border-dashed border-brand-purple/30">
+                <span>Durasi / Kapasitas</span>
+                <span class="text-ink" x-text="detailJumlah"></span>
+              </div>
+              <div class="flex items-baseline justify-between pt-3">
+                <span class="font-display font-semibold text-base text-ink">Total Bayar:</span>
+                <span class="font-display font-bold text-3xl text-brand-purple dark:text-brand-yellow" x-text="totalHarga > 0 ? formatRupiah(totalHarga) : 'Rp0'"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Form Pemesanan WhatsApp -->
+          <div class="reveal lg:col-span-7 sticker-card p-6 sm:p-7" style="transition-delay: 80ms;">
+            <div class="flex items-center gap-2.5 mb-5">
+              <span class="w-10 h-10 rounded-2xl bg-brand-pink border-2 border-brand-ink flex items-center justify-center text-brand-ink text-lg">
+                <i class="fas fa-paper-plane"></i>
+              </span>
+              <div>
+                <h3 class="font-display font-bold text-xl text-ink">Form Pemesanan</h3>
+                <p class="text-xs font-bold text-muted-ink">Pesanan akan diarahkan otomatis ke WhatsApp Rear OfficiaL</p>
+              </div>
+            </div>
+
+            <form @submit.prevent="submitOrder()" class="space-y-4" novalidate>
+              <div>
+                <label for="order-nama" class="block font-display font-semibold text-sm text-ink mb-1.5">
+                  Username <span class="text-brand-pink">*</span>
+                </label>
+                <input
+                  id="order-nama"
+                  x-model="nama"
+                  type="text"
+                  placeholder="Contoh: MarrKeren"
+                  autocomplete="username"
+                  class="input-kawaii"
+                />
+              </div>
+
+              <div>
+                <label for="order-wa" class="block font-display font-semibold text-sm text-ink mb-1.5">
+                  Nomor WhatsApp Anda <span class="text-brand-pink">*</span>
+                </label>
+                <input
+                  id="order-wa"
+                  x-model="wa"
+                  type="tel"
+                  placeholder="Contoh: 081234567890"
+                  autocomplete="tel"
+                  class="input-kawaii"
+                />
+              </div>
+
+              <div>
+                <label for="order-catatan" class="block font-display font-semibold text-sm text-ink mb-1.5">
+                  Catatan tambahan <span class="text-muted-ink font-semibold">(opsional)</span>
+                </label>
+                <textarea
+                  id="order-catatan"
+                  x-model="catatan"
+                  rows="3"
+                  placeholder="Tulis permintaan khusus, nama panel, atau jam aktif kamu..."
+                  class="input-kawaii resize-y"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                :disabled="isSubmitting"
+                class="btn-bubbly w-full py-4 text-base text-white bg-gradient-to-r from-brand-purple via-brand-pink to-brand-orange disabled:opacity-60"
+              >
+                <template x-if="!isSubmitting">
+                  <span class="flex items-center gap-2">
+                    <i class="fab fa-whatsapp text-xl"></i>
+                    <span>Tekan Untuk Pesan Produk!</span>
+                  </span>
+                </template>
+                <template x-if="isSubmitting">
+                  <span class="flex items-center gap-2">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Mengirim Pesanan...</span>
+                  </span>
+                </template>
+              </button>
+
+              <p class="text-center text-xs font-bold text-muted-ink">
+                🔒 Data dikirim langsung ke WhatsApp resmi (+6283839976528) • Pastikan pembayaran sesuai nominal!
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         METODE PEMBAYARAN (#pembayaran) — QRIS (bug download diperbaiki!), DANA, OVO
+         ===================================================================== -->
+    <section id="pembayaran" class="sec-mint relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal text-center max-w-xl mx-auto mb-12 space-y-2">
+          <span class="inline-flex items-center gap-2 sticker-pill bg-white dark:bg-brand-cardDark rounded-full px-4 py-1 text-xs font-display font-bold text-emerald-700 dark:text-brand-mint">
+            <span>Aman & Instan</span> <span>🐼</span>
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+            Metode <span class="text-emerald-600 dark:text-brand-mint">Pembayaran</span>
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-muted-ink">Pilih metode pembayaran favoritmu, lalu kirim bukti transfer ke admin.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <!-- QRIS Card -->
+          <div class="reveal md:col-span-6 sticker-card p-6 text-center">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-brand-purple text-white border-2 border-brand-ink flex items-center justify-center">
+                  <i class="fas fa-qrcode text-lg"></i>
+                </span>
+                <div class="text-left">
+                  <h3 class="font-display font-bold text-xl text-ink leading-none">QRIS</h3>
+                  <span class="text-xs font-bold text-muted-ink">Support semua e-wallet & bank</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-brand-mint text-brand-ink text-[11px] font-extrabold border-2 border-brand-ink">All Pay</span>
+            </div>
+
+            <button
+              type="button"
+              @click="openLightbox('QRIS Rear OfficiaL', 'Scan kode QR ini atau klik Simpan Gambar', 'https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg', true, 'All Payment')"
+              class="block mx-auto rounded-2xl overflow-hidden border-4 border-brand-purple shadow-md hover:scale-[1.02] transition cursor-zoom-in bg-white p-2"
+              title="Klik untuk memperbesar QRIS"
+            >
+              <img
+                id="qrisImage"
+                src="https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg"
+                alt="QRIS Pembayaran Rear OfficiaL"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/320x320/8B5CF6/FFFFFF?text=QRIS+Rear+Official';"
+                class="w-full max-w-[260px] mx-auto rounded-xl object-contain"
+              />
+            </button>
+            <p class="text-[11px] font-bold text-muted-ink mt-2">💡 Klik gambar QR untuk memperbesar</p>
+
+            <button
+              type="button"
+              onclick="forceDownloadQRIS()"
+              class="mt-4 btn-bubbly w-full bg-brand-purple text-white py-3 text-sm"
+            >
+              <i class="fas fa-download"></i>
+              <span>Unduh QRIS</span>
+            </button>
+          </div>
+
+          <!-- DANA, OVO & Maskot Panda Poko -->
+          <div class="md:col-span-6 space-y-5">
+            <!-- DANA -->
+            <div class="reveal sticker-card p-5 border-l-8 border-l-brand-sky flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <span class="w-12 h-12 rounded-2xl bg-brand-sky border-2 border-brand-ink flex items-center justify-center font-display font-bold text-brand-ink text-sm shrink-0">DANA</span>
+                <div>
+                  <h3 class="font-display font-bold text-lg text-ink">DANA</h3>
+                  <p class="font-extrabold text-base text-muted-ink tracking-wider">083839976528</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="copyTextSafe('083839976528', 'Nomor DANA')"
+                class="btn-bubbly bg-brand-sky text-brand-ink px-5 py-2.5 text-sm shrink-0"
+              >
+                <i class="far fa-copy"></i>
+                <span>Salin</span>
+              </button>
+            </div>
+
+            <!-- OVO -->
+            <div class="reveal sticker-card p-5 border-l-8 border-l-brand-purple flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="transition-delay: 80ms;">
+              <div class="flex items-center gap-3.5">
+                <span class="w-12 h-12 rounded-2xl bg-brand-purple border-2 border-brand-ink flex items-center justify-center font-display font-bold text-white text-sm shrink-0">OVO</span>
+                <div>
+                  <h3 class="font-display font-bold text-lg text-ink">OVO</h3>
+                  <p class="font-extrabold text-base text-muted-ink tracking-wider">083839976528</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="copyTextSafe('083839976528', 'Nomor OVO')"
+                class="btn-bubbly bg-brand-purple text-white px-5 py-2.5 text-sm shrink-0"
+              >
+                <i class="far fa-copy"></i>
+                <span>Salin</span>
+              </button>
+            </div>
+
+            <!-- Kartu Panda Poko: Jaminan Aman -->
+            <div class="reveal sticker-card p-5 bg-gradient-to-br from-emerald-50 to-white dark:from-brand-cardDark dark:to-emerald-950/40 flex items-center gap-4 cursor-pointer"
+                 style="transition-delay: 140ms;"
+                 @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🐼','🎋','✅','💚'])">
+              <svg class="w-20 h-20 shrink-0" viewBox="0 0 110 110" fill="none" aria-label="Ilustrasi Poko si Panda">
+                <circle cx="28" cy="28" r="14" fill="#1E1B4B"/>
+                <circle cx="82" cy="28" r="14" fill="#1E1B4B"/>
+                <ellipse cx="55" cy="58" rx="38" ry="34" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
+                <ellipse cx="38" cy="56" rx="11" ry="9" transform="rotate(-18 38 56)" fill="#1E1B4B"/>
+                <ellipse cx="72" cy="56" rx="11" ry="9" transform="rotate(18 72 56)" fill="#1E1B4B"/>
+                <g class="eye-blink">
+                  <circle cx="39" cy="55" r="3.5" fill="#FFFFFF"/>
+                  <circle cx="71" cy="55" r="3.5" fill="#FFFFFF"/>
+                </g>
+                <ellipse cx="30" cy="68" rx="6.5" ry="3.8" fill="#FF6BCE" opacity="0.55"/>
+                <ellipse cx="80" cy="68" rx="6.5" ry="3.8" fill="#FF6BCE" opacity="0.55"/>
+                <ellipse cx="55" cy="65" rx="5" ry="3.5" fill="#1E1B4B"/>
+                <path d="M48 72 Q55 77 62 72" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+                <!-- Daun bambu mint -->
+                <path d="M84 82 Q98 68 96 52 Q80 62 84 82 Z" fill="#6EE7B7" stroke="#1E1B4B" stroke-width="2.5"/>
+              </svg>
+              <div>
+                <h4 class="font-display font-bold text-lg text-ink">Poko Pastikan Aman!</h4>
+                <p class="text-xs sm:text-sm font-semibold text-muted-ink leading-relaxed">
+                  Setelah transfer, kirim screenshot bukti ke WhatsApp agar pesananmu segera diproses oleh admin. 🎋
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GALERI KARAKTER KARTUN, HEWAN & ANIME ORISINAL (#galeri)
+         ===================================================================== -->
+    <section id="galeri" class="sec-purple relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-2 sticker-pill bg-brand-pink text-brand-ink rounded-full px-4 py-1 text-xs font-display font-bold">
+              <span>Galeri Interaktif</span>
+              <span class="font-jp">ギャラリー</span>
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">
+              Dunia Karakter <span class="text-brand-purple dark:text-brand-pink">Rear OfficiaL</span>
+            </h2>
+          </div>
+
+          <!-- Filter Galeri -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" @click="galleryFilter = 'semua'; playCuteSfx('pop')"
+              class="sticker-pill rounded-full px-4 py-1.5 text-xs font-display font-semibold"
+              :class="galleryFilter === 'semua' ? 'bg-brand-purple text-white' : 'surface-card text-ink'">Semua</button>
+            <button type="button" @click="galleryFilter = 'hewan'; playCuteSfx('pop')"
+              class="sticker-pill rounded-full px-4 py-1.5 text-xs font-display font-semibold"
+              :class="galleryFilter === 'hewan' ? 'bg-brand-pink text-brand-ink' : 'surface-card text-ink'">Hewan Lucu</button>
+            <button type="button" @click="galleryFilter = 'anime'; playCuteSfx('pop')"
+              class="sticker-pill rounded-full px-4 py-1.5 text-xs font-display font-semibold"
+              :class="galleryFilter === 'anime' ? 'bg-brand-sky text-brand-ink' : 'surface-card text-ink'">Anime Style</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Kartu Karakter 1: Mochi -->
+          <div
+            x-show="galleryFilter === 'semua' || galleryFilter === 'hewan'"
+            x-transition
+            @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🐱','✨','💖'])"
+            class="sticker-card holo-card p-5 text-center bg-gradient-to-b from-pink-100 to-white dark:from-pink-950/50 dark:to-brand-cardDark cursor-pointer"
+          >
+            <div class="holo-sheen"></div>
+            <span class="jp-vertical absolute top-3 right-2.5 text-[10px] font-black text-brand-pink/60">モチネコ</span>
+            <svg class="w-28 h-28 mx-auto mb-2 anim-float" viewBox="0 0 120 120" fill="none">
+              <path d="M30 46 L20 18 L48 34 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M90 46 L100 18 L72 34 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M30 40 L25 25 L42 35 Z" fill="#FF6BCE"/>
+              <path d="M90 40 L95 25 L78 35 Z" fill="#FF6BCE"/>
+              <ellipse cx="60" cy="68" rx="38" ry="32" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4"/>
+              <g class="eye-blink"><circle cx="45" cy="64" r="5.5" fill="#1E1B4B"/><circle cx="75" cy="64" r="5.5" fill="#1E1B4B"/></g>
+              <circle cx="43.5" cy="62" r="2" fill="#FFFFFF"/><circle cx="73.5" cy="62" r="2" fill="#FFFFFF"/>
+              <ellipse cx="37" cy="74" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
+              <ellipse cx="83" cy="74" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
+              <path d="M53 74 Q60 79 67 74" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <h3 class="font-display font-bold text-lg text-ink">Mochi Neko</h3>
+            <p class="text-xs font-bold text-muted-ink">Maskot Promo & Testimoni</p>
+          </div>
+
+          <!-- Kartu Karakter 2: Poko -->
+          <div
+            x-show="galleryFilter === 'semua' || galleryFilter === 'hewan'"
+            x-transition
+            @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🐼','🎋','💚'])"
+            class="sticker-card holo-card p-5 text-center bg-gradient-to-b from-emerald-100 to-white dark:from-emerald-950/50 dark:to-brand-cardDark cursor-pointer"
+          >
+            <div class="holo-sheen"></div>
+            <span class="jp-vertical absolute top-3 right-2.5 text-[10px] font-black text-emerald-600/60 dark:text-brand-mint/60">パンダ</span>
+            <svg class="w-28 h-28 mx-auto mb-2 anim-float-alt" viewBox="0 0 120 120" fill="none">
+              <circle cx="30" cy="30" r="14" fill="#1E1B4B"/><circle cx="90" cy="30" r="14" fill="#1E1B4B"/>
+              <ellipse cx="60" cy="64" rx="40" ry="35" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4"/>
+              <ellipse cx="42" cy="62" rx="11" ry="9" transform="rotate(-15 42 62)" fill="#1E1B4B"/>
+              <ellipse cx="78" cy="62" rx="11" ry="9" transform="rotate(15 78 62)" fill="#1E1B4B"/>
+              <g class="eye-blink"><circle cx="43" cy="61" r="3.5" fill="#FFFFFF"/><circle cx="77" cy="61" r="3.5" fill="#FFFFFF"/></g>
+              <ellipse cx="60" cy="72" rx="5" ry="3.5" fill="#1E1B4B"/>
+              <path d="M53 79 Q60 84 67 79" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+              <path d="M92 92 Q108 76 104 58 Q88 68 92 92 Z" fill="#6EE7B7" stroke="#1E1B4B" stroke-width="3"/>
+            </svg>
+            <h3 class="font-display font-bold text-lg text-ink">Poko Panda</h3>
+            <p class="text-xs font-bold text-muted-ink">Penjaga Keamanan QRIS</p>
+          </div>
+
+          <!-- Kartu Karakter 3: Hoshi (Anime-inspired) -->
+          <div
+            x-show="galleryFilter === 'semua' || galleryFilter === 'anime'"
+            x-transition
+            @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🌟','💜','✨'])"
+            class="sticker-card holo-card p-5 text-center bg-gradient-to-b from-purple-100 to-white dark:from-purple-950/60 dark:to-brand-cardDark cursor-pointer"
+          >
+            <div class="holo-sheen"></div>
+            <span class="jp-vertical absolute top-3 right-2.5 text-[10px] font-black text-brand-purple/70">ホシちゃん</span>
+            <svg class="w-28 h-28 mx-auto mb-2 anim-float" viewBox="0 0 120 120" fill="none">
+              <ellipse cx="60" cy="20" rx="22" ry="5" stroke="#FACC15" stroke-width="4"/>
+              <path d="M26 56 Q22 92 34 106 L86 106 Q98 92 94 56 Q88 26 60 26 Q32 26 26 56 Z" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="4"/>
+              <ellipse cx="60" cy="64" rx="26" ry="25" fill="#FFE6D5" stroke="#1E1B4B" stroke-width="3.5"/>
+              <path d="M34 56 Q38 30 60 30 Q82 30 86 56 Q76 44 68 58 Q60 42 52 58 Q44 44 34 56 Z" fill="#C4B5FD" stroke="#1E1B4B" stroke-width="3"/>
+              <g class="eye-blink">
+                <ellipse cx="49" cy="66" rx="5.5" ry="7" fill="#1E1B4B"/>
+                <circle cx="47.5" cy="63.5" r="2.2" fill="#FFFFFF"/>
+                <ellipse cx="71" cy="66" rx="5.5" ry="7" fill="#1E1B4B"/>
+                <circle cx="69.5" cy="63.5" r="2.2" fill="#FFFFFF"/>
+              </g>
+              <path d="M55 79 Q60 83 65 79" stroke="#1E1B4B" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <h3 class="font-display font-bold text-lg text-ink">Hoshi Astra</h3>
+            <p class="text-xs font-bold text-muted-ink">Maskot Panel Pterodactyl</p>
+          </div>
+
+          <!-- Kartu Karakter 4: Aoi (Anime-inspired Original) -->
+          <div
+            x-show="galleryFilter === 'semua' || galleryFilter === 'anime'"
+            x-transition
+            @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['⚡','🩵','⭐'])"
+            class="sticker-card holo-card p-5 text-center bg-gradient-to-b from-sky-100 to-white dark:from-sky-950/60 dark:to-brand-cardDark cursor-pointer"
+          >
+            <div class="holo-sheen"></div>
+            <span class="jp-vertical absolute top-3 right-2.5 text-[10px] font-black text-brand-sky/70">アオイ</span>
+            <svg class="w-28 h-28 mx-auto mb-2 anim-float-alt" viewBox="0 0 120 120" fill="none">
+              <!-- Headphone kartun -->
+              <path d="M24 58 A36 36 0 0 1 96 58" stroke="#1E1B4B" stroke-width="7" fill="none"/>
+              <path d="M24 58 A36 36 0 0 1 96 58" stroke="#FACC15" stroke-width="3" fill="none"/>
+              <rect x="16" y="54" width="14" height="24" rx="7" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5"/>
+              <rect x="90" y="54" width="14" height="24" rx="7" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5"/>
+              <path d="M30 56 Q28 96 42 106 L78 106 Q92 96 90 56 Q86 26 60 26 Q34 26 30 56 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4"/>
+              <ellipse cx="60" cy="64" rx="25" ry="24" fill="#FFE6D5" stroke="#1E1B4B" stroke-width="3.5"/>
+              <path d="M35 55 Q42 30 60 30 Q80 30 85 55 Q72 42 62 56 Q52 40 35 55 Z" fill="#7DD3FC" stroke="#1E1B4B" stroke-width="3"/>
+              <g class="eye-blink">
+                <ellipse cx="50" cy="66" rx="5.5" ry="6.5" fill="#1E1B4B"/>
+                <circle cx="48.5" cy="63.5" r="2" fill="#FFFFFF"/>
+                <ellipse cx="70" cy="66" rx="5.5" ry="6.5" fill="#1E1B4B"/>
+                <circle cx="68.5" cy="63.5" r="2" fill="#FFFFFF"/>
+              </g>
+              <path d="M55 78 Q60 83 65 78" stroke="#1E1B4B" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <h3 class="font-display font-bold text-lg text-ink">Aoi Bot</h3>
+            <p class="text-xs font-bold text-muted-ink">Operator Bot WA & Telegram</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER PROFESIONAL (Bug kontras dark mode diperbaiki + semua sosmed asli!)
+       ===================================================================== -->
+  <footer class="relative bg-brand-ink text-white pt-14 pb-8 px-4 sm:px-6 overflow-hidden border-t-4 border-brand-yellow">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/15">
+        <!-- Brand Column -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <img
+              src="https://img1.pixhost.to/images/9510/652504583_rulzz-official.jpg"
+              alt="Logo Rear OfficiaL Footer"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/96x96/8B5CF6/FFFFFF?text=RO';"
+              class="w-12 h-12 rounded-full object-cover border-2 border-brand-yellow"
+            />
+            <div>
+              <h3 class="font-display font-bold text-2xl leading-none">
+                Rear <span class="text-brand-pink">OfficiaL</span>
+              </h3>
+              <p class="text-xs font-bold text-brand-mint mt-1">Solusi Hosting Terbaik Untukmu 🔥</p>
+            </div>
+          </div>
+          <p class="text-sm font-semibold text-purple-100/80 leading-relaxed max-w-sm">
+            Marketplace digital terpercaya dengan 500+ testimoni untuk kebutuhan Panel Pterodactyl, Bot WhatsApp, VPS, Domain, dan akun cloud.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="font-display font-bold text-base text-brand-yellow">Navigasi Cepat</h4>
+          <ul class="space-y-2 text-sm font-semibold text-purple-100/85">
+            <li><a href="#about" class="hover:text-brand-pink transition">• About & Komunitas</a></li>
+            <li><a href="#kontak" class="hover:text-brand-pink transition">• Kontak Admin</a></li>
+            <li><a href="#produk" class="hover:text-brand-pink transition">• Katalog Produk</a></li>
+            <li><a href="#harga" class="hover:text-brand-pink transition">• Kalkulator & Pesan</a></li>
+            <li><a href="#pembayaran" class="hover:text-brand-pink transition">• QRIS / DANA / OVO</a></li>
+          </ul>
+        </div>
+
+        <!-- Sosial Media (Semua 4 link asli dipertahankan!) -->
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="font-display font-bold text-base text-brand-mint">Ikuti Kami</h4>
+          <p class="text-xs font-semibold text-purple-100/75">Terhubung bersama Rear OfficiaL di platform sosial media favoritmu:</p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href="mailto:rearstore4@gmail.com"
+              aria-label="Email Rear OfficiaL"
+              title="rearstore4@gmail.com"
+              class="w-12 h-12 rounded-2xl bg-brand-yellow text-brand-ink border-2 border-white flex items-center justify-center shadow-[0_4px_0_#07071A] hover:-translate-y-1 transition"
+            >
               <i class="fas fa-envelope text-xl"></i>
             </a>
-            <a href="https://www.tiktok.com/@trilionaire.mar" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="TikTok">
+            <a
+              href="https://www.tiktok.com/@trilionaire.mar"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok Rear OfficiaL"
+              title="@trilionaire.mar"
+              class="w-12 h-12 rounded-2xl bg-brand-pink text-brand-ink border-2 border-white flex items-center justify-center shadow-[0_4px_0_#07071A] hover:-translate-y-1 transition"
+            >
               <i class="fab fa-tiktok text-xl"></i>
             </a>
-            <a href="https://www.instagram.com/siapaitumarr" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/siapaitumarr"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram Rear OfficiaL"
+              title="@siapaitumarr"
+              class="w-12 h-12 rounded-2xl bg-brand-purple text-white border-2 border-white flex items-center justify-center shadow-[0_4px_0_#07071A] hover:-translate-y-1 transition"
+            >
               <i class="fab fa-instagram text-xl"></i>
             </a>
-            <a href="https://www.youtube.com/@BangMarr1" target="_blank" class="bg-white text-primary rounded-full p-3 hover:bg-purple-100 hover:-translate-y-1 transition transform shadow-lg" aria-label="YouTube">
+            <a
+              href="https://www.youtube.com/@BangMarr1"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube Rear OfficiaL"
+              title="@BangMarr1"
+              class="w-12 h-12 rounded-2xl bg-brand-orange text-brand-ink border-2 border-white flex items-center justify-center shadow-[0_4px_0_#07071A] hover:-translate-y-1 transition"
+            >
               <i class="fab fa-youtube text-xl"></i>
             </a>
           </div>
         </div>
       </div>
 
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-purple-200/80 text-center">
+        <p>&copy; 2023 Rear OfficiaL. All rights reserved.</p>
+        <p>Dibuat penuh warna dengan ✨ • Siap untuk GitHub Pages</p>
+      </div>
     </div>
+  </footer>
 
-    <!-- Footer -->
-    <div class="border-t border-black mt-6 pt-3 text-center">
-      <p class="text-sm text-black">&copy; 2023 Rear OfficiaL. All rights reserved.</p>
+  <!-- =====================================================================
+       MODAL LIGHTBOX (Untuk Zoom & Download QRIS)
+       ===================================================================== -->
+  <div
+    x-show="lightboxOpen"
+    x-cloak
+    @keydown.escape.window="closeLightbox()"
+    class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-brand-ink/70 backdrop-blur-sm"
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    @click.self="closeLightbox()"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="sticker-card max-w-md w-full p-6 text-center relative">
+      <button
+        type="button"
+        @click="closeLightbox()"
+        aria-label="Tutup pratinjau"
+        class="absolute top-3 right-3 w-9 h-9 rounded-full bg-brand-pink text-brand-ink border-2 border-brand-ink flex items-center justify-center hover:scale-105 transition"
+      >
+        <i class="fas fa-xmark"></i>
+      </button>
+      <span x-show="lightboxBadge" class="inline-block px-3 py-0.5 rounded-full bg-brand-mint text-brand-ink text-xs font-extrabold border-2 border-brand-ink mb-2" x-text="lightboxBadge"></span>
+      <h3 class="font-display font-bold text-2xl text-ink" x-text="lightboxTitle"></h3>
+      <p class="text-xs font-bold text-muted-ink mb-4" x-text="lightboxSubtitle"></p>
+
+      <div class="bg-white rounded-2xl p-2 border-3 border-brand-purple inline-block max-w-full">
+        <img
+          :src="lightboxImage"
+          :alt="lightboxTitle"
+          class="max-h-[60vh] w-auto mx-auto rounded-xl object-contain"
+        />
+      </div>
+
+      <div x-show="lightboxIsQris" class="flex flex-wrap gap-2.5 mt-5 justify-center">
+        <button type="button" onclick="forceDownloadQRIS()" class="btn-bubbly bg-brand-purple text-white px-5 py-2.5 text-sm">
+          <i class="fas fa-download"></i>
+          <span>Unduh QRIS</span>
+        </button>
+        <a :href="lightboxImage" target="_blank" rel="noopener noreferrer" class="btn-bubbly bg-brand-sky text-brand-ink px-5 py-2.5 text-sm">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+          <span>Buka Gambar</span>
+        </a>
+      </div>
     </div>
+  </div>
 
+  <!-- =====================================================================
+       TOMBOL SCROLL-TO-TOP MELAYANG
+       ===================================================================== -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); playCuteSfx('hop')"
+    aria-label="Kembali ke atas halaman"
+    class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-brand-yellow text-brand-ink border-3 border-brand-ink shadow-[0_5px_0_var(--shadow)] flex items-center justify-center opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:-translate-y-1"
+  >
+    <i class="fas fa-arrow-up text-lg font-bold"></i>
+  </button>
+
+  <!-- =====================================================================
+       JAVASCRIPT MODULAR: Toast, Clipboard Aman, Download QRIS Anti-CORS,
+       Web Audio SFX, Partikel Sparkle, Custom Cursor, Parallax & Reveal
+       ===================================================================== -->
+  <script>
+    /* -------------------------------------------------------------------
+       1. LOADING SCREEN (Otomatis hilang cepat & tidak pernah macet)
+       ------------------------------------------------------------------- */
+    function dismissLoader() {
+      const loader = document.getElementById('page-loader');
+      if (loader && !loader.classList.contains('loader-hidden')) {
+        loader.classList.add('loader-hidden');
+      }
+    }
+
+    (function initLoaderProgress() {
+      const bar = document.getElementById('loader-bar');
+      if (bar) {
+        setTimeout(() => { bar.style.width = '75%'; }, 150);
+        setTimeout(() => { bar.style.width = '100%'; }, 420);
+      }
+      setTimeout(dismissLoader, 900);
+    })();
+
+    /* -------------------------------------------------------------------
+       2. SISTEM TOAST NOTIFIKASI (Pengganti alert() yang ramah UX)
+       ------------------------------------------------------------------- */
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-brand-mint text-brand-ink border-brand-ink',
+        warning: 'bg-brand-yellow text-brand-ink border-brand-ink',
+        info: 'bg-brand-purple text-white border-brand-ink',
+        error: 'bg-brand-pink text-brand-ink border-brand-ink'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto sticker-pill ${styles[type] || styles.info} rounded-2xl px-4 py-2.5 text-sm font-display font-semibold text-center shadow-lg max-w-full transition-all duration-300 opacity-0 translate-y-3`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-3');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    /* -------------------------------------------------------------------
+       3. SALIN TEKS AMAN (Menggunakan execCommand('copy') agar kompatibel
+          di iframe, GitHub Pages, dan browser mobile)
+       ------------------------------------------------------------------- */
+    function copyTextSafe(text, label) {
+      let copied = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {
+        copied = false;
+      }
+
+      if (copied) {
+        playCuteSfx('chime');
+        showToast(`${label || 'Teks'} (${text}) berhasil disalin! ✅`, 'success');
+      } else {
+        playCuteSfx('boing');
+        showToast(`Gagal menyalin otomatis. Salin manual: ${text}`, 'warning');
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       4. UNDUH QRIS (Perbaikan bug CORS canvas taint dari repo asli!)
+       ------------------------------------------------------------------- */
+    async function forceDownloadQRIS() {
+      const qrisUrl = 'https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg';
+      showToast('Menyiapkan file QRIS... ⏳', 'info');
+
+      /* Metode 1: Fetch ke Blob (bersih & tanpa error SecurityError) */
+      try {
+        const res = await fetch(qrisUrl, { mode: 'cors' });
+        if (res.ok) {
+          const blob = await res.blob();
+          const objUrl = URL.createObjectURL(blob);
+          triggerFileDownload(objUrl, 'QRIS-rulzz.png');
+          setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+          playCuteSfx('chime');
+          showToast('QRIS berhasil diunduh! 💾', 'success');
+          return;
+        }
+      } catch (err) {
+        /* Lanjut ke fallback canvas CORS */
+      }
+
+      /* Metode 2: Image terpisah dengan crossOrigin anonymous -> canvas */
+      try {
+        const tempImg = new Image();
+        tempImg.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          tempImg.onload = resolve;
+          tempImg.onerror = reject;
+          tempImg.src = qrisUrl + (qrisUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = tempImg.naturalWidth;
+        canvas.height = tempImg.naturalHeight;
+        canvas.getContext('2d').drawImage(tempImg, 0, 0);
+        const dataURL = canvas.toDataURL('image/png');
+        triggerFileDownload(dataURL, 'QRIS-rulzz.png');
+        playCuteSfx('chime');
+        showToast('QRIS berhasil diunduh! 💾', 'success');
+        return;
+      } catch (err) {
+        /* Fallback terakhir: buka gambar di tab baru agar user tetap bisa simpan */
+      }
+
+      window.open(qrisUrl, '_blank', 'noopener,noreferrer');
+      showToast('Server membatasi unduh otomatis. Tekan lama / klik kanan gambar untuk simpan! 📱', 'warning');
+    }
+
+    function triggerFileDownload(href, filename) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    /* -------------------------------------------------------------------
+       5. EFEK SUARA IMUT (Web Audio API — tanpa file audio eksternal!)
+       ------------------------------------------------------------------- */
+    let audioCtx = null;
+    function playCuteSfx(kind) {
+      if (!window.__rearSfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'chime') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (kind === 'hop') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(600, now + 0.12);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (kind === 'boing') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+      } catch (e) {
+        /* Abaikan error audio pada browser ketat */
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       6. MICRO-INTERACTION: Bounce & Particle Burst saat klik hewan
+       ------------------------------------------------------------------- */
+    function bounceElement(el) {
+      if (!el) return;
+      el.classList.remove('anim-pop');
+      void el.offsetWidth;
+      el.classList.add('anim-pop');
+      playCuteSfx('hop');
+    }
+
+    function spawnBurstAt(x, y, emojis) {
+      if (!x && !y) return;
+      const list = emojis || ['✨', '💖', '⭐', '🌸'];
+      for (let i = 0; i < 6; i++) {
+        const span = document.createElement('span');
+        span.className = 'click-spark';
+        span.textContent = list[i % list.length];
+        span.style.left = x + 'px';
+        span.style.top = y + 'px';
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+        const dist = 42 + Math.random() * 44;
+        span.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        span.style.setProperty('--dy', Math.sin(angle) * dist - 14 + 'px');
+        span.style.setProperty('--rot', (Math.random() - 0.5) * 60 + 'deg');
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 820);
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       7. INISIALISASI CANVAS PARTIKEL, REVEAL, PARALLAX, TILT & CURSOR
+       ------------------------------------------------------------------- */
+    window.addEventListener('load', function () {
+      dismissLoader();
+
+      /* Scroll Reveal dengan IntersectionObserver */
+      try {
+        const revealItems = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          revealItems.forEach((el) => io.observe(el));
+        } else {
+          revealItems.forEach((el) => el.classList.add('is-visible'));
+        }
+      } catch (e) { /* Abaikan */ }
+
+      /* Scroll-to-Top button visibility */
+      const topBtn = document.getElementById('scroll-top-btn');
+      window.addEventListener('scroll', () => {
+        if (!topBtn) return;
+        if (window.scrollY > 360) {
+          topBtn.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        } else {
+          topBtn.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        }
+      }, { passive: true });
+
+      /* Efek Tilt & Kilau Holografik pada .holo-card */
+      document.querySelectorAll('.holo-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        });
+      });
+
+      /* Parallax Mouse Ringan pada Elemen Dekoratif Hero */
+      const parallaxEls = document.querySelectorAll('[data-parallax]');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced && window.matchMedia('(pointer: fine)').matches) {
+        let rafId = null;
+        window.addEventListener('mousemove', (e) => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            const cx = e.clientX - window.innerWidth / 2;
+            const cy = e.clientY - window.innerHeight / 2;
+            parallaxEls.forEach((el) => {
+              const factor = parseFloat(el.getAttribute('data-parallax')) || 0.03;
+              el.style.transform = `translate3d(${(cx * factor).toFixed(1)}px, ${(cy * factor).toFixed(1)}px, 0)`;
+            });
+          });
+        }, { passive: true });
+      }
+
+      /* Custom Cursor Desktop */
+      const ring = document.getElementById('cursor-ring');
+      const dot = document.getElementById('cursor-dot');
+      if (ring && dot && window.matchMedia('(pointer: fine)').matches) {
+        let rx = 0, ry = 0, tx = 0, ty = 0;
+        document.addEventListener('mousemove', (e) => {
+          tx = e.clientX;
+          ty = e.clientY;
+          dot.style.left = tx + 'px';
+          dot.style.top = ty + 'px';
+          const isInteractive = Boolean(e.target.closest('a, button, input, select, textarea, .cursor-pointer'));
+          document.body.classList.toggle('cursor-hover', isInteractive);
+        }, { passive: true });
+
+        (function smoothCursor() {
+          rx += (tx - rx) * 0.2;
+          ry += (ty - ry) * 0.2;
+          ring.style.left = rx + 'px';
+          ring.style.top = ry + 'px';
+          requestAnimationFrame(smoothCursor);
+        })();
+      }
+
+      /* Ambient Magical Sparkles & Kelopak Sakura di Canvas Responsif */
+      if (!prefersReduced) {
+        initSparkleCanvas();
+      }
+    });
+
+    function initSparkleCanvas() {
+      const canvas = document.getElementById('sparkle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      const particles = [];
+      const colors = ['#FF6BCE', '#FACC15', '#38BDF8', '#8B5CF6', '#6EE7B7'];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const count = Math.min(26, Math.max(12, Math.floor(window.innerWidth / 55)));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 2.2 + Math.random() * 3.8,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: 0.18 + Math.random() * 0.38,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.02,
+          color: colors[i % colors.length],
+          kind: i % 3 === 0 ? 'star' : 'petal'
+        });
+      }
+
+      function drawStar(x, y, r, color, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.lineTo(Math.cos(a) * r * 1.4, Math.sin(a) * r * 1.4);
+          ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.45, Math.sin(a + Math.PI / 4) * r * 0.45);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderParticles() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > height + 12) { p.y = -12; p.x = Math.random() * width; }
+          if (p.x > width + 12) p.x = -12;
+          if (p.x < -12) p.x = width + 12;
+
+          if (p.kind === 'star') {
+            drawStar(p.x, p.y, p.r, p.color, p.rot);
+          } else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.36;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.1, p.r * 0.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(renderParticles);
+      }
+      renderParticles();
+    }
+  </script>
 </body>
 </html>
