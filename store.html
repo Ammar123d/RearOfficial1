@@ -31,13 +31,16 @@
   <!-- Font Awesome 6 (dipertahankan dari repo asli untuk ikon sosial media & UI) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-  <!-- Tailwind CSS CDN (dipertahankan dari repo asli + palet warna redesign) -->
+  <!-- Tailwind CSS CDN (dipertahankan dari repo asli + palet warna redesign & borderWidth 3px) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          borderWidth: {
+            3: '3px'
+          },
           colors: {
             primary: '#4c1d95',
             'primary-light': '#7c3aed',
@@ -90,6 +93,7 @@
         buktiNeedsAttention: false,
         lastOrderSent: false,
         lastOrderText: '',
+        lastOrderUrl: '',
         heroMascot: 'mochi',
         galleryFilter: 'semua',
         lightboxOpen: false,
@@ -198,6 +202,60 @@
           window.__rearSfxEnabled = this.sfxEnabled;
         },
 
+        /* Format angka menjadi Rupiah (contoh: Rp25.000) */
+        formatRupiah(value) {
+          const num = Number(value);
+          if (!Number.isFinite(num) || num <= 0) return 'Rp0';
+          try {
+            return new Intl.NumberFormat('id-ID', {
+              style: 'currency',
+              currency: 'IDR',
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0
+            }).format(num);
+          } catch (e) {
+            return 'Rp' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          }
+        },
+
+        /* Pilih produk dari katalog hosting & langsung arahkan ke kalkulator + form */
+        selectProduct(id) {
+          const found = this.products.find((p) => p.id === id);
+          if (!found) return;
+
+          this.layanan = found.id;
+          if (found.id === 'wa' && (!this.hari || parseInt(this.hari, 10) < 1)) {
+            this.hari = 1;
+          }
+          if (found.id === 'ptero' && (!this.gb || parseInt(this.gb, 10) < 1)) {
+            this.gb = 1;
+          }
+
+          if (typeof playCuteSfx === 'function') playCuteSfx('chime');
+          if (typeof showToast === 'function') {
+            showToast(`${found.name} dipilih! Lengkapi form pesanan di bawah ✨`, 'success');
+          }
+
+          const target = document.getElementById('harga');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+
+          /* Fokuskan input username bila belum diisi (tanpa mengganggu smooth scroll) */
+          setTimeout(() => {
+            if (!(this.nama || '').trim()) {
+              const nameInput = document.getElementById('order-nama');
+              if (nameInput) {
+                try {
+                  nameInput.focus({ preventScroll: true });
+                } catch (e) {
+                  nameInput.focus();
+                }
+              }
+            }
+          }, 550);
+        },
+
         /* Ganti mode terang/gelap dengan efek suara & toast */
         toggleDarkMode() {
           this.darkMode = !this.darkMode;
@@ -205,8 +263,10 @@
           try {
             localStorage.setItem('rear_theme', this.darkMode ? 'dark' : 'light');
           } catch (e) { /* Abaikan */ }
-          playCuteSfx('pop');
-          showToast(this.darkMode ? 'Mode Malam Bintang aktif! 🌙' : 'Mode Siang Cerah aktif! ☀️', 'info');
+          if (typeof playCuteSfx === 'function') playCuteSfx('pop');
+          if (typeof showToast === 'function') {
+            showToast(this.darkMode ? 'Mode Malam Bintang aktif! 🌙' : 'Mode Siang Cerah aktif! ☀️', 'info');
+          }
         },
 
         /* Toggle efek suara imut berbasis Web Audio API */
@@ -217,10 +277,10 @@
             localStorage.setItem('rear_sfx', this.sfxEnabled ? 'on' : 'off');
           } catch (e) { /* Abaikan */ }
           if (this.sfxEnabled) {
-            playCuteSfx('chime');
-            showToast('Efek suara lucu diaktifkan! 🎵', 'success');
+            if (typeof playCuteSfx === 'function') playCuteSfx('chime');
+            if (typeof showToast === 'function') showToast('Efek suara lucu diaktifkan! 🎵', 'success');
           } else {
-            showToast('Efek suara dimatikan 🔕', 'info');
+            if (typeof showToast === 'function') showToast('Efek suara dimatikan 🔕', 'info');
           }
         },
 
@@ -251,6 +311,7 @@
           if (this.layanan === 'ptero') return (parseInt(this.gb, 10) || 0) + ' GB RAM';
           return 'Aktif Sebulan';
         },
+
         /* Format ukuran file ke teks yang rapi */
         formatFileSize(bytes) {
           if (!bytes || bytes <= 0) return '0 KB';
@@ -287,13 +348,17 @@
             /\.(png|jpe?g|webp|gif)$/i.test(file.name || '');
 
           if (!isImage) {
-            playCuteSfx('boing');
-            showToast('File harus berupa gambar (PNG, JPG, JPEG, WEBP)! 🖼️', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') {
+              showToast('File harus berupa gambar (PNG, JPG, JPEG, WEBP)! 🖼️', 'warning');
+            }
             return;
           }
           if (file.size > maxBytes) {
-            playCuteSfx('boing');
-            showToast('Ukuran foto terlalu besar! Maksimal 5 MB ya. 📦', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') {
+              showToast('Ukuran foto terlalu besar! Maksimal 5 MB ya. 📦', 'warning');
+            }
             return;
           }
 
@@ -307,17 +372,24 @@
               this.buktiNeedsAttention = false;
               this.showBuktiGuidance = false;
               this.lastOrderSent = false;
-              playCuteSfx('chime');
-              showToast('Bukti pembayaran berhasil dipasang! Kamu bisa lanjut buat pesanan ✨', 'success');
+              this.lastOrderUrl = '';
+              if (typeof playCuteSfx === 'function') playCuteSfx('chime');
+              if (typeof showToast === 'function') {
+                showToast('Bukti pembayaran berhasil dipasang! Kamu bisa lanjut buat pesanan ✨', 'success');
+              }
             };
             reader.onerror = () => {
-              playCuteSfx('boing');
-              showToast('Gagal membaca file gambar. Coba pilih ulang ya! ⚠️', 'error');
+              if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+              if (typeof showToast === 'function') {
+                showToast('Gagal membaca file gambar. Coba pilih ulang ya! ⚠️', 'error');
+              }
             };
             reader.readAsDataURL(file);
           } catch (e) {
-            playCuteSfx('boing');
-            showToast('Browser tidak mendukung pembacaan file ini.', 'error');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') {
+              showToast('Browser tidak mendukung pembacaan file ini.', 'error');
+            }
           }
         },
 
@@ -329,10 +401,13 @@
           this.buktiSizeLabel = '';
           this.lastOrderSent = false;
           this.lastOrderText = '';
+          this.lastOrderUrl = '';
           const input = document.getElementById('bukti-input');
           if (input) input.value = '';
-          playCuteSfx('pop');
-          showToast('Foto bukti pembayaran dihapus. Upload foto baru sebelum memesan ya!', 'info');
+          if (typeof playCuteSfx === 'function') playCuteSfx('pop');
+          if (typeof showToast === 'function') {
+            showToast('Foto bukti pembayaran dihapus. Upload foto baru sebelum memesan ya!', 'info');
+          }
         },
 
         /* Gulir halus langsung ke area upload bukti pembayaran */
@@ -342,7 +417,9 @@
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (triggerHighlight) {
               this.buktiNeedsAttention = true;
-              setTimeout(() => bounceElement(el), 380);
+              setTimeout(() => {
+                if (typeof bounceElement === 'function') bounceElement(el);
+              }, 380);
             }
           }
         },
@@ -353,7 +430,7 @@
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          playCuteSfx('pop');
+          if (typeof playCuteSfx === 'function') playCuteSfx('pop');
         },
 
         /* Cek dukungan Web Share API untuk berbagi file foto langsung (HP) */
@@ -379,61 +456,69 @@
               text: this.lastOrderText || 'Bukti pembayaran pesanan Rear OfficiaL',
               files: [this.buktiFile]
             });
-            playCuteSfx('chime');
-            showToast('Silakan pilih WhatsApp admin untuk mengirim foto bukti! 📤', 'success');
+            if (typeof playCuteSfx === 'function') playCuteSfx('chime');
+            if (typeof showToast === 'function') {
+              showToast('Silakan pilih WhatsApp admin untuk mengirim foto bukti! 📤', 'success');
+            }
           } catch (e) {
-            if (e && e.name !== 'AbortError') {
+            if (e && e.name !== 'AbortError' && typeof showToast === 'function') {
               showToast('Kirim foto bukti secara manual langsung di chat WhatsApp ya! 📸', 'info');
             }
           }
         },
 
-        /* Validasi & kirim pesanan ke WhatsApp tujuan resmi: 6285857827027 */
+        /* Validasi & kirim pesanan ke WhatsApp tujuan resmi: 6285857827027 (tanpa setTimeout agar tidak diblokir!) */
         submitOrder() {
+          if (this.isSubmitting) return;
+
           const cleanName = (this.nama || '').trim();
           const cleanWa = (this.wa || '').trim();
           const cleanNote = (this.catatan || '').trim();
 
           if (!cleanName) {
-            playCuteSfx('boing');
-            showToast('Username wajib diisi dulu ya! 🐻', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') showToast('Username wajib diisi dulu ya! 🐻', 'warning');
             const nameInput = document.getElementById('order-nama');
             if (nameInput) nameInput.focus();
             return;
           }
           if (!cleanWa || cleanWa.replace(/\D/g, '').length < 8) {
-            playCuteSfx('boing');
-            showToast('Masukkan nomor WhatsApp yang valid ya! 📱', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') showToast('Masukkan nomor WhatsApp yang valid ya! 📱', 'warning');
             const waInput = document.getElementById('order-wa');
             if (waInput) waInput.focus();
             return;
           }
           if (this.layanan === 'wa' && (!this.hari || parseInt(this.hari, 10) < 1)) {
-            playCuteSfx('boing');
-            showToast('Jumlah hari Bot WhatsApp minimal 1 hari! ⏰', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') showToast('Jumlah hari Bot WhatsApp minimal 1 hari! ⏰', 'warning');
             return;
           }
           if (this.layanan === 'ptero' && (!this.gb || parseInt(this.gb, 10) < 1)) {
-            playCuteSfx('boing');
-            showToast('Jumlah GB RAM Panel Pterodactyl minimal 1 GB! 💾', 'warning');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
+            if (typeof showToast === 'function') showToast('Jumlah GB RAM Panel Pterodactyl minimal 1 GB! 💾', 'warning');
             return;
           }
 
           /* Validasi wajib foto bukti pembayaran */
           if (!this.buktiFile || !this.buktiPreview) {
-            playCuteSfx('boing');
+            if (typeof playCuteSfx === 'function') playCuteSfx('boing');
             this.buktiNeedsAttention = true;
 
             if (!this.hasRedirectedToPayment) {
               /* Percobaan pertama tanpa bukti: alihkan langsung ke kolom Pembayaran */
               this.hasRedirectedToPayment = true;
               this.showBuktiGuidance = false;
-              showToast('Kamu belum memasukkan bukti pembayaran! Mengalihkan ke kolom Pembayaran... 📸', 'warning');
+              if (typeof showToast === 'function') {
+                showToast('Kamu belum memasukkan bukti pembayaran! Mengalihkan ke kolom Pembayaran... 📸', 'warning');
+              }
               this.scrollToBukti(true);
             } else {
               /* Percobaan kedua dst. tanpa bukti: tampilkan arahan jelas di form */
               this.showBuktiGuidance = true;
-              showToast('Arahan: Masukkan foto bukti pembayaran dulu di bagian Pembayaran sebelum membuat pesanan! 🧾', 'error');
+              if (typeof showToast === 'function') {
+                showToast('Arahan: Masukkan foto bukti pembayaran dulu di bagian Pembayaran sebelum membuat pesanan! 🧾', 'error');
+              }
             }
             return;
           }
@@ -441,37 +526,49 @@
           this.isSubmitting = true;
           this.buktiNeedsAttention = false;
           this.showBuktiGuidance = false;
-          playCuteSfx('chime');
 
-          const totalFormatted = this.formatRupiah(this.totalHarga);
-          const message =
-            `Halo Rear OfficiaL, saya ingin memesan layanan:\n` +
-            `- Nama: ${cleanName}\n` +
-            `- WhatsApp: ${cleanWa}\n` +
-            `- Layanan: ${this.selectedProduct.name} (${this.detailJumlah})\n` +
-            `- Kode Paket: ${this.layanan}\n` +
-            `- Total Harga: ${totalFormatted}\n` +
-            `- Bukti Pembayaran: Terlampir (${this.buktiName}, ${this.buktiSizeLabel})\n` +
-            `- Catatan: ${cleanNote || '-'}\n\n` +
-            `_(Saya lampirkan foto bukti pembayaran di pesan berikutnya / bersamaan di chat ini)_`;
+          try {
+            const totalFormatted = this.formatRupiah(this.totalHarga);
+            const message =
+              `Halo Rear OfficiaL, saya ingin memesan layanan:\n` +
+              `- Nama: ${cleanName}\n` +
+              `- WhatsApp: ${cleanWa}\n` +
+              `- Layanan: ${this.selectedProduct.name} (${this.detailJumlah})\n` +
+              `- Kode Paket: ${this.layanan}\n` +
+              `- Total Harga: ${totalFormatted}\n` +
+              `- Bukti Pembayaran: Terlampir (${this.buktiName}, ${this.buktiSizeLabel})\n` +
+              `- Catatan: ${cleanNote || '-'}\n\n` +
+              `_(Saya lampirkan foto bukti pembayaran di pesan berikutnya / bersamaan di chat ini)_`;
 
-          this.lastOrderText = message;
-          const url = `https://wa.me/6285857827027?text=${encodeURIComponent(message)}`;
-          showToast('Pesanan siap! Membuka WhatsApp Rear OfficiaL... 🚀', 'success');
+            const url = `https://wa.me/6285857827027?text=${encodeURIComponent(message)}`;
+            this.lastOrderText = message;
+            this.lastOrderUrl = url;
+            this.lastOrderSent = true;
 
-          setTimeout(() => {
+            if (typeof playCuteSfx === 'function') playCuteSfx('chime');
+            if (typeof showToast === 'function') {
+              showToast('Membuka WhatsApp! Jika belum terbuka, klik tombol "Buka WhatsApp Lagi" ya 🚀', 'success');
+            }
+
+            /* Panggil langsung di dalam aksi klik/submit (tanpa setTimeout) agar tidak diblokir popup blocker */
             try {
               window.open(url, '_blank', 'noopener,noreferrer');
-            } catch (e) {
+            } catch (openErr) {
               window.location.href = url;
             }
-            this.lastOrderSent = true;
-            this.isSubmitting = false;
-            showToast('Jangan lupa kirim foto bukti yang sudah kamu pilih di chat WhatsApp ya! 📸', 'info');
-          }, 480);
+          } catch (e) {
+            if (typeof showToast === 'function') {
+              showToast('Gagal menyiapkan pesanan otomatis. Silakan klik tombol "Buka WhatsApp Lagi" ya! ⚠️', 'error');
+            }
+          } finally {
+            /* Pastikan tombol tidak pernah terkunci di status loading */
+            setTimeout(() => {
+              this.isSubmitting = false;
+            }, 600);
+          }
         },
 
-        /* Buka modal lightbox untuk QRIS atau pratinjau ilustrasi galeri */
+        /* Buka modal lightbox untuk QRIS atau pratinjau bukti pembayaran */
         openLightbox(title, subtitle, imageUrl, isQris, badge) {
           this.lightboxTitle = title;
           this.lightboxSubtitle = subtitle;
@@ -479,7 +576,7 @@
           this.lightboxIsQris = Boolean(isQris);
           this.lightboxBadge = badge || '';
           this.lightboxOpen = true;
-          playCuteSfx('pop');
+          if (typeof playCuteSfx === 'function') playCuteSfx('pop');
         },
 
         closeLightbox() {
@@ -489,8 +586,10 @@
         /* Ubah maskot interaktif pada Hero */
         switchHeroMascot(name, event) {
           this.heroMascot = name;
-          playCuteSfx('hop');
-          if (event) spawnBurstAt(event.clientX, event.clientY, ['✨', '💖', '⭐', '🌸']);
+          if (typeof playCuteSfx === 'function') playCuteSfx('hop');
+          if (event && typeof spawnBurstAt === 'function') {
+            spawnBurstAt(event.clientX, event.clientY, ['✨', '💖', '⭐', '🌸']);
+          }
         },
 
         /* Ucapan maskot Hero yang dinamis */
@@ -549,7 +648,7 @@
       --hero-3: #10274D;
       --hero-4: #241A46;
     }
-    /* Perbaikan typo selector dari kode yang ditempel user */
+
     * { box-sizing: border-box; }
 
     html, body {
@@ -878,6 +977,20 @@
         background: rgba(255, 107, 206, 0.1);
       }
       .cursor-dot {
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background-color: #8B5CF6;
+      }
+      body.cursor-hover .cursor-ring {
+        width: 42px;
+        height: 42px;
+        border-color: #FACC15;
+        background: rgba(250, 204, 21, 0.16);
+      }
+    }
+
     /* Efek sorotan perhatian untuk kolom upload bukti pembayaran */
     @keyframes buktiPulse {
       0%, 100% {
@@ -1170,15 +1283,11 @@
                 <!-- Maskot 1: Mochi (Kucing Lucu) -->
                 <div x-show="heroMascot === 'mochi'" x-transition class="flex flex-col items-center">
                   <svg class="w-56 h-56 drop-shadow-md" viewBox="0 0 220 220" fill="none" aria-label="Ilustrasi Mochi si Kucing Lucu">
-                    <!-- Ekor goyang -->
                     <path class="tail-wag" d="M148 164 Q188 156 184 120 Q180 96 164 106" stroke="#1E1B4B" stroke-width="14" stroke-linecap="round"/>
                     <path class="tail-wag" d="M148 164 Q188 156 184 120 Q180 96 164 106" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-                    <!-- Badan -->
                     <ellipse cx="108" cy="158" rx="48" ry="38" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5"/>
-                    <!-- Syal ungu-pink -->
                     <path d="M68 134 Q108 150 148 134 L144 150 Q108 164 72 150 Z" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
                     <path d="M124 146 L138 176 L118 178 L112 150 Z" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5" stroke-linejoin="round"/>
-                    <!-- Kepala -->
                     <g class="ear-sway">
                       <path d="M68 82 L54 32 L92 58 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
                       <path d="M68 72 L60 44 L82 60 Z" fill="#FF6BCE"/>
@@ -1186,12 +1295,9 @@
                       <path d="M148 72 L156 44 L134 60 Z" fill="#FF6BCE"/>
                     </g>
                     <ellipse cx="108" cy="96" rx="52" ry="44" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="5"/>
-                    <!-- Poni gradasi anime kecil -->
                     <path d="M98 54 L108 72 L118 54" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="3" stroke-linejoin="round"/>
-                    <!-- Pipi merona -->
                     <ellipse cx="80" cy="106" rx="10" ry="6" fill="#FF6BCE" opacity="0.55"/>
                     <ellipse cx="136" cy="106" rx="10" ry="6" fill="#FF6BCE" opacity="0.55"/>
-                    <!-- Mata berkedip -->
                     <g class="eye-blink">
                       <circle cx="86" cy="95" r="8" fill="#1E1B4B"/>
                       <circle cx="83" cy="92" r="3" fill="#FFFFFF"/>
@@ -1200,14 +1306,10 @@
                       <circle cx="127" cy="92" r="3" fill="#FFFFFF"/>
                       <circle cx="132" cy="98" r="1.5" fill="#FF6BCE"/>
                     </g>
-                    <!-- Hidung & mulut imut -->
                     <polygon points="108,101 103,107 113,107" fill="#FF6BCE"/>
                     <path d="M98 111 Q103 118 108 111 Q113 118 118 111" stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round"/>
-                    <!-- Kumis -->
                     <path d="M52 98 L68 101 M50 107 L66 106 M148 101 L164 98 M150 106 L166 107" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
-                    <!-- Lencana Bintang di Dahi -->
                     <path d="M40 50 L44 60 L54 64 L44 68 L40 78 L36 68 L26 64 L36 60 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.5" stroke-linejoin="round" class="anim-twinkle"/>
-                    <!-- Kaki -->
                     <ellipse cx="86" cy="192" rx="16" ry="10" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
                     <ellipse cx="130" cy="192" rx="16" ry="10" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
                   </svg>
@@ -1222,20 +1324,16 @@
                     <path class="tail-wag" d="M150 156 Q190 144 176 112 Q166 96 154 114" stroke="#FB923C" stroke-width="8" stroke-linecap="round"/>
                     <ellipse cx="108" cy="158" rx="48" ry="38" fill="#FB923C" stroke="#1E1B4B" stroke-width="5"/>
                     <ellipse cx="108" cy="166" rx="28" ry="26" fill="#FFF7ED"/>
-                    <!-- Kalung biru & lonceng kuning -->
                     <path d="M68 134 Q108 152 148 134 L144 146 Q108 162 72 146 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="3.5"/>
                     <circle cx="108" cy="152" r="9" fill="#FACC15" stroke="#1E1B4B" stroke-width="3.5"/>
-                    <!-- Telinga -->
                     <g class="ear-sway">
                       <path d="M68 80 L50 38 L92 58 Z" fill="#FB923C" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
                       <path d="M68 70 L58 49 L82 60 Z" fill="#FFF7ED"/>
                       <path d="M148 80 L166 38 L124 58 Z" fill="#FB923C" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
                       <path d="M148 70 L158 49 L134 60 Z" fill="#FFF7ED"/>
                     </g>
-                    <!-- Kepala -->
                     <ellipse cx="108" cy="96" rx="54" ry="44" fill="#FB923C" stroke="#1E1B4B" stroke-width="5"/>
                     <path d="M58 104 Q72 80 108 92 Q144 80 158 104 Q152 138 108 138 Q64 138 58 104 Z" fill="#FFF7ED"/>
-                    <!-- Alis bulat khas Shiba -->
                     <circle cx="88" cy="78" r="5" fill="#FFF7ED"/>
                     <circle cx="128" cy="78" r="5" fill="#FFF7ED"/>
                     <ellipse cx="78" cy="110" rx="10" ry="6" fill="#FF6BCE" opacity="0.5"/>
@@ -1258,24 +1356,16 @@
                 <!-- Maskot 3: Hoshi (Karakter Fantasi Anime Orisinal) -->
                 <div x-show="heroMascot === 'hoshi'" x-cloak x-transition class="flex flex-col items-center">
                   <svg class="w-56 h-56 drop-shadow-md" viewBox="0 0 220 220" fill="none" aria-label="Ilustrasi Hoshi Karakter Fantasi Anime">
-                    <!-- Halo bintang -->
                     <ellipse cx="110" cy="36" rx="34" ry="8" stroke="#FACC15" stroke-width="5" fill="none" class="anim-float"/>
-                    <!-- Sayap kecil awan -->
                     <path d="M58 144 Q24 128 32 104 Q48 110 66 128" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
                     <path d="M162 144 Q196 128 188 104 Q172 110 154 128" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
-                    <!-- Rambut belakang anime -->
                     <path d="M56 96 Q48 158 66 184 Q88 168 110 172 Q132 168 154 184 Q172 158 164 96 Q156 46 110 46 Q64 46 56 96 Z" fill="#8B5CF6" stroke="#1E1B4B" stroke-width="5" stroke-linejoin="round"/>
-                    <!-- Jubah / outfit chibi -->
                     <path d="M74 140 L64 192 Q110 202 156 192 L146 140 Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5" stroke-linejoin="round"/>
                     <path d="M74 140 Q110 162 146 140 L142 158 Q110 176 78 158 Z" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5"/>
                     <path d="M110 148 L114 156 L122 160 L114 164 L110 172 L106 164 L98 160 L106 156 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2.5"/>
-                    <!-- Wajah -->
                     <ellipse cx="110" cy="100" rx="40" ry="38" fill="#FFE6D5" stroke="#1E1B4B" stroke-width="4.5"/>
-                    <!-- Poni rambut anime pastel -->
                     <path d="M68 92 Q74 52 110 50 Q146 52 152 92 Q138 72 128 94 Q118 70 110 92 Q98 68 88 94 Q78 74 68 92 Z" fill="#A78BFA" stroke="#1E1B4B" stroke-width="4" stroke-linejoin="round"/>
-                    <!-- Jepit bintang -->
                     <path d="M138 68 L141 75 L148 78 L141 81 L138 88 L135 81 L128 78 L135 75 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="2"/>
-                    <!-- Mata anime berkilau -->
                     <g class="eye-blink">
                       <ellipse cx="92" cy="106" rx="9" ry="11" fill="#1E1B4B"/>
                       <ellipse cx="92" cy="110" rx="6" ry="5" fill="#FF6BCE"/>
@@ -1289,7 +1379,6 @@
                     <ellipse cx="78" cy="118" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
                     <ellipse cx="142" cy="118" rx="7" ry="4" fill="#FF6BCE" opacity="0.55"/>
                     <path d="M104 122 Q110 128 116 122" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
-                    <!-- Tongkat bintang -->
                     <line x1="168" y1="126" x2="184" y2="178" stroke="#1E1B4B" stroke-width="6" stroke-linecap="round"/>
                     <path d="M168 106 L173 120 L187 125 L173 130 L168 144 L163 130 L149 125 L163 120 Z" fill="#FACC15" stroke="#1E1B4B" stroke-width="3" stroke-linejoin="round" class="anim-twinkle"/>
                   </svg>
@@ -1358,7 +1447,6 @@
 
     <!-- =====================================================================
          ABOUT, GRUB, SALURAN & PARTNER SECTION (#about)
-         Seluruh teks, gambar & link asli dipertahankan 100%!
          ===================================================================== -->
     <section id="about" class="sec-purple relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-6xl mx-auto space-y-12">
@@ -1386,19 +1474,17 @@
             </div>
           </div>
 
-          <!-- Kelinci Kartun Sora + 3 Highlight Mini -->
+          <!-- Kelinci Kartun Sora -->
           <div class="lg:col-span-5 flex flex-col items-center gap-4">
             <div class="sticker-card bg-gradient-to-br from-sky-100 via-white to-pink-100 dark:from-sky-950 dark:via-brand-cardDark dark:to-purple-950 p-5 w-full max-w-sm text-center cursor-pointer"
                  @click="bounceElement($event.currentTarget); spawnBurstAt($event.clientX, $event.clientY, ['🐰','🥕','☁️','✨'])">
               <svg class="w-36 h-36 mx-auto anim-hop" viewBox="0 0 180 180" fill="none" aria-label="Ilustrasi Sora si Kelinci">
-                <!-- Telinga panjang -->
                 <g class="ear-sway">
                   <ellipse cx="68" cy="48" rx="14" ry="34" transform="rotate(-12 68 48)" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
                   <ellipse cx="68" cy="50" rx="7" ry="22" transform="rotate(-12 68 50)" fill="#FF6BCE"/>
                   <ellipse cx="112" cy="48" rx="14" ry="34" transform="rotate(12 112 48)" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
                   <ellipse cx="112" cy="50" rx="7" ry="22" transform="rotate(12 112 50)" fill="#FF6BCE"/>
                 </g>
-                <!-- Pita biru langit -->
                 <path d="M52 74 Q64 62 72 78 Q58 84 52 74 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="3"/>
                 <circle cx="90" cy="108" r="46" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4.5"/>
                 <ellipse cx="64" cy="118" rx="9" ry="5" fill="#FF6BCE" opacity="0.55"/>
@@ -1411,7 +1497,6 @@
                 </g>
                 <polygon points="90,111 86,116 94,116" fill="#FF6BCE"/>
                 <path d="M82 120 Q86 125 90 120 Q94 125 98 120" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
-                <!-- Awan kecil di bawah -->
                 <path d="M52 162 H128 A14 14 0 0 0 126 135 A20 20 0 0 0 88 130 A16 16 0 0 0 52 162 Z" fill="#38BDF8" stroke="#1E1B4B" stroke-width="4" opacity="0.88"/>
               </svg>
               <div class="font-display font-bold text-lg text-ink mt-1">Sora si Kelinci Cloud</div>
@@ -1522,7 +1607,7 @@
     </section>
 
     <!-- =====================================================================
-         KONTAK REAR OFFICIAL (#kontak) — Bug anchor navbar diperbaiki!
+         KONTAK REAR OFFICIAL (#kontak)
          ===================================================================== -->
     <section id="kontak" class="sec-pink relative py-16 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-5xl mx-auto">
@@ -1628,6 +1713,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <template x-for="(prod, index) in products" :key="prod.id">
             <article
+              x-init="$nextTick(() => $el.classList.add('is-visible'))"
               class="reveal sticker-card holo-card p-6 flex flex-col justify-between bg-gradient-to-br dark:from-brand-cardDark dark:to-indigo-950/70"
               :class="prod.bgLight"
               :style="`transition-delay: ${index * 60}ms`"
@@ -1636,7 +1722,8 @@
               <div class="relative z-10">
                 <div class="flex items-start justify-between gap-2 mb-4">
                   <span
-                    class="px-3 py-1 rounded-full text-xs font-display font-bold text-brand-ink border-2 border-brand-ink"
+                    class="px-3 py-1 rounded-full text-xs font-display font-bold border-2 border-brand-ink"
+                    :class="prod.id === 'pt' ? 'text-white' : 'text-brand-ink'"
                     :style="`background-color: ${prod.accent};`"
                     x-text="prod.badge"
                   ></span>
@@ -1666,7 +1753,8 @@
               <button
                 type="button"
                 @click="selectProduct(prod.id)"
-                class="relative z-10 btn-bubbly w-full py-3 text-sm text-brand-ink"
+                class="relative z-10 btn-bubbly w-full py-3 text-sm"
+                :class="prod.id === 'pt' ? 'text-white' : 'text-brand-ink'"
                 :style="`background-color: ${prod.accent};`"
               >
                 <i class="fas fa-bag-shopping"></i>
@@ -1698,9 +1786,8 @@
 
     <!-- =====================================================================
          KALKULATOR HARGA & FORM PEMESANAN (#harga)
-         Semua fungsi perhitungan & nomor WA 6283839976528 dipertahankan!
          ===================================================================== -->
-    <section id="harga" class="sec-yellow relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
+    <section id="harga" class="sec-yellow relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden scroll-mt-20">
       <div class="max-w-6xl mx-auto">
         <div class="reveal text-center max-w-2xl mx-auto mb-12 space-y-2">
           <span class="inline-flex items-center gap-2 sticker-pill bg-brand-purple text-white rounded-full px-4 py-1 text-xs font-display font-bold">
@@ -1947,20 +2034,39 @@
                 </template>
               </button>
 
-              <!-- Bantuan kirim foto langsung setelah pesan dibuka -->
-              <div x-show="lastOrderSent && buktiPreview" x-cloak x-transition class="rounded-2xl p-4 bg-brand-sky/20 border-2 border-brand-ink text-center space-y-2.5">
+              <!-- Bantuan kirim langsung + cadangan anti popup blocker -->
+              <div x-show="lastOrderSent && lastOrderUrl" x-cloak x-transition class="rounded-2xl p-4 bg-brand-sky/20 border-2 border-brand-ink text-center space-y-3">
                 <p class="text-xs font-bold text-ink leading-relaxed">
-                  ✅ Format pesanan sudah dibuka di WhatsApp! Karena link web tidak bisa melampirkan foto secara otomatis, <strong>kirim juga foto bukti (<span x-text="buktiName"></span>)</strong> langsung di chat WhatsApp yang terbuka ya.
+                  ✅ Format pesanan siap! Jika WhatsApp belum terbuka otomatis, tekan tombol <strong>Buka WhatsApp Lagi</strong> di bawah ini, lalu lampirkan juga foto bukti (<strong x-text="buktiName"></strong>) langsung di chat admin ya.
                 </p>
-                <button
-                  type="button"
-                  x-show="canShareBuktiFile()"
-                  @click="shareBuktiToWa()"
-                  class="btn-bubbly bg-brand-mint text-brand-ink px-5 py-2 text-xs sm:text-sm"
-                >
-                  <i class="fas fa-share-nodes"></i>
-                  <span>Bagikan Foto Bukti ke WhatsApp</span>
-                </button>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                  <a
+                    :href="lastOrderUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-bubbly bg-emerald-400 text-brand-ink px-5 py-2.5 text-xs sm:text-sm"
+                  >
+                    <i class="fab fa-whatsapp text-base"></i>
+                    <span>Buka WhatsApp Lagi</span>
+                  </a>
+                  <button
+                    type="button"
+                    @click="copyTextSafe(lastOrderText, 'Format Pesanan')"
+                    class="sticker-pill surface-card text-ink rounded-full px-4 py-2 text-xs font-extrabold inline-flex items-center gap-1.5"
+                  >
+                    <i class="far fa-copy"></i>
+                    <span>Salin Format</span>
+                  </button>
+                  <button
+                    type="button"
+                    x-show="canShareBuktiFile()"
+                    @click="shareBuktiToWa()"
+                    class="btn-bubbly bg-brand-mint text-brand-ink px-5 py-2.5 text-xs sm:text-sm"
+                  >
+                    <i class="fas fa-share-nodes"></i>
+                    <span>Bagikan Foto Bukti</span>
+                  </button>
+                </div>
               </div>
 
               <p class="text-center text-xs font-bold text-muted-ink">
@@ -1973,7 +2079,7 @@
     </section>
 
     <!-- =====================================================================
-         METODE PEMBAYARAN (#pembayaran) — QRIS (bug download diperbaiki!), DANA, OVO
+         METODE PEMBAYARAN (#pembayaran) — QRIS, DANA, OVO & Upload Bukti
          ===================================================================== -->
     <section id="pembayaran" class="sec-mint relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-5xl mx-auto">
@@ -2088,7 +2194,6 @@
                 <ellipse cx="80" cy="68" rx="6.5" ry="3.8" fill="#FF6BCE" opacity="0.55"/>
                 <ellipse cx="55" cy="65" rx="5" ry="3.5" fill="#1E1B4B"/>
                 <path d="M48 72 Q55 77 62 72" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
-                <!-- Daun bambu mint -->
                 <path d="M84 82 Q98 68 96 52 Q80 62 84 82 Z" fill="#6EE7B7" stroke="#1E1B4B" stroke-width="2.5"/>
               </svg>
               <div>
@@ -2350,7 +2455,6 @@
             <div class="holo-sheen"></div>
             <span class="jp-vertical absolute top-3 right-2.5 text-[10px] font-black text-brand-sky/70">アオイ</span>
             <svg class="w-28 h-28 mx-auto mb-2 anim-float-alt" viewBox="0 0 120 120" fill="none">
-              <!-- Headphone kartun -->
               <path d="M24 58 A36 36 0 0 1 96 58" stroke="#1E1B4B" stroke-width="7" fill="none"/>
               <path d="M24 58 A36 36 0 0 1 96 58" stroke="#FACC15" stroke-width="3" fill="none"/>
               <rect x="16" y="54" width="14" height="24" rx="7" fill="#FF6BCE" stroke="#1E1B4B" stroke-width="3.5"/>
@@ -2375,7 +2479,7 @@
   </main>
 
   <!-- =====================================================================
-       FOOTER PROFESIONAL (Bug kontras dark mode diperbaiki + semua sosmed asli!)
+       FOOTER PROFESIONAL
        ===================================================================== -->
   <footer class="relative bg-brand-ink text-white pt-14 pb-8 px-4 sm:px-6 overflow-hidden border-t-4 border-brand-yellow">
     <div class="max-w-6xl mx-auto">
@@ -2414,7 +2518,7 @@
           </ul>
         </div>
 
-        <!-- Sosial Media (Semua 4 link asli dipertahankan!) -->
+        <!-- Sosial Media -->
         <div class="md:col-span-4 space-y-3">
           <h4 class="font-display font-bold text-base text-brand-mint">Ikuti Kami</h4>
           <p class="text-xs font-semibold text-purple-100/75">Terhubung bersama Rear OfficiaL di platform sosial media favoritmu:</p>
@@ -2469,7 +2573,7 @@
   </footer>
 
   <!-- =====================================================================
-       MODAL LIGHTBOX (Untuk Zoom & Download QRIS)
+       MODAL LIGHTBOX (Untuk Zoom & Download QRIS / Bukti Pembayaran)
        ===================================================================== -->
   <div
     x-show="lightboxOpen"
@@ -2608,21 +2712,21 @@
 
       if (copied) {
         playCuteSfx('chime');
-        showToast(`${label || 'Teks'} (${text}) berhasil disalin! ✅`, 'success');
+        showToast(`${label || 'Teks'} berhasil disalin! ✅`, 'success');
       } else {
         playCuteSfx('boing');
-        showToast(`Gagal menyalin otomatis. Salin manual: ${text}`, 'warning');
+        showToast(`Gagal menyalin otomatis. Silakan salin manual ya!`, 'warning');
       }
     }
 
     /* -------------------------------------------------------------------
-       4. UNDUH QRIS (Perbaikan bug CORS canvas taint dari repo asli!)
+       4. UNDUH QRIS (Perbaikan bug CORS canvas taint)
        ------------------------------------------------------------------- */
     async function forceDownloadQRIS() {
       const qrisUrl = 'https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg';
       showToast('Menyiapkan file QRIS... ⏳', 'info');
 
-      /* Metode 1: Fetch ke Blob (bersih & tanpa error SecurityError) */
+      /* Metode 1: Fetch ke Blob */
       try {
         const res = await fetch(qrisUrl, { mode: 'cors' });
         if (res.ok) {
@@ -2657,7 +2761,7 @@
         showToast('QRIS berhasil diunduh! 💾', 'success');
         return;
       } catch (err) {
-        /* Fallback terakhir: buka gambar di tab baru agar user tetap bisa simpan */
+        /* Fallback terakhir: buka gambar di tab baru */
       }
 
       window.open(qrisUrl, '_blank', 'noopener,noreferrer');
@@ -2796,16 +2900,17 @@
         }
       }, { passive: true });
 
-      /* Efek Tilt & Kilau Holografik pada .holo-card */
-      document.querySelectorAll('.holo-card').forEach((card) => {
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const px = (e.clientX - rect.left) / rect.width;
-          const py = (e.clientY - rect.top) / rect.height;
-          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-        });
-      });
+      /* Event delegation kilau holografik pada semua .holo-card (termasuk kartu Alpine dinamis) */
+      document.addEventListener('mousemove', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.holo-card') : null;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      }, { passive: true });
 
       /* Parallax Mouse Ringan pada Elemen Dekoratif Hero */
       const parallaxEls = document.querySelectorAll('[data-parallax]');
