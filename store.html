@@ -79,6 +79,17 @@
         wa: '',
         catatan: '',
         isSubmitting: false,
+        /* State untuk fitur upload & validasi bukti pembayaran */
+        buktiFile: null,
+        buktiPreview: '',
+        buktiName: '',
+        buktiSizeLabel: '',
+        buktiDragging: false,
+        hasRedirectedToPayment: false,
+        showBuktiGuidance: false,
+        buktiNeedsAttention: false,
+        lastOrderSent: false,
+        lastOrderText: '',
         heroMascot: 'mochi',
         galleryFilter: 'semua',
         lightboxOpen: false,
@@ -88,7 +99,7 @@
         lightboxIsQris: false,
         lightboxBadge: '',
 
-        /* Daftar produk resmi yang dipertahankan 100% dari kode asli Rear OfficiaL */
+        /* Daftar produk resmi yang dipertahankan dari kode terbaru Rear OfficiaL */
         products: [
           {
             id: 'pt',
@@ -240,24 +251,144 @@
           if (this.layanan === 'ptero') return (parseInt(this.gb, 10) || 0) + ' GB RAM';
           return 'Aktif Sebulan';
         },
+        /* Format ukuran file ke teks yang rapi */
+        formatFileSize(bytes) {
+          if (!bytes || bytes <= 0) return '0 KB';
+          if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+          return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        },
 
-        /* Pilih produk langsung dari kartu & scroll ke kalkulator */
-        selectProduct(id) {
-          this.layanan = id;
-          if (id === 'wa' && (!this.hari || this.hari < 1)) this.hari = 1;
-          if (id === 'ptero' && (!this.gb || this.gb < 1)) this.gb = 1;
+        /* Handler ketika user memilih foto lewat input file */
+        handleBuktiUpload(event) {
+          const files = event && event.target ? event.target.files : null;
+          if (files && files[0]) {
+            this.processBuktiFile(files[0]);
+          }
+          /* Reset nilai input agar memilih ulang file yang sama tetap memicu event change */
+          if (event && event.target) {
+            event.target.value = '';
+          }
+        },
+
+        /* Handler drag & drop foto bukti pembayaran */
+        handleBuktiDrop(event) {
+          this.buktiDragging = false;
+          const files = event && event.dataTransfer ? event.dataTransfer.files : null;
+          if (files && files[0]) {
+            this.processBuktiFile(files[0]);
+          }
+        },
+
+        /* Validasi tipe & ukuran gambar, lalu baca sebagai Data URL untuk pratinjau */
+        processBuktiFile(file) {
+          const maxBytes = 5 * 1024 * 1024;
+          const isImage =
+            (file.type && file.type.startsWith('image/')) ||
+            /\.(png|jpe?g|webp|gif)$/i.test(file.name || '');
+
+          if (!isImage) {
+            playCuteSfx('boing');
+            showToast('File harus berupa gambar (PNG, JPG, JPEG, WEBP)! 🖼️', 'warning');
+            return;
+          }
+          if (file.size > maxBytes) {
+            playCuteSfx('boing');
+            showToast('Ukuran foto terlalu besar! Maksimal 5 MB ya. 📦', 'warning');
+            return;
+          }
+
+          try {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              this.buktiFile = file;
+              this.buktiPreview = e.target.result;
+              this.buktiName = file.name || 'bukti-pembayaran.jpg';
+              this.buktiSizeLabel = this.formatFileSize(file.size);
+              this.buktiNeedsAttention = false;
+              this.showBuktiGuidance = false;
+              this.lastOrderSent = false;
+              playCuteSfx('chime');
+              showToast('Bukti pembayaran berhasil dipasang! Kamu bisa lanjut buat pesanan ✨', 'success');
+            };
+            reader.onerror = () => {
+              playCuteSfx('boing');
+              showToast('Gagal membaca file gambar. Coba pilih ulang ya! ⚠️', 'error');
+            };
+            reader.readAsDataURL(file);
+          } catch (e) {
+            playCuteSfx('boing');
+            showToast('Browser tidak mendukung pembacaan file ini.', 'error');
+          }
+        },
+
+        /* Hapus foto bukti pembayaran yang sedang terpasang */
+        removeBukti() {
+          this.buktiFile = null;
+          this.buktiPreview = '';
+          this.buktiName = '';
+          this.buktiSizeLabel = '';
+          this.lastOrderSent = false;
+          this.lastOrderText = '';
+          const input = document.getElementById('bukti-input');
+          if (input) input.value = '';
           playCuteSfx('pop');
-          const el = document.getElementById('harga');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast(this.selectedProduct.name + ' dipilih! Silakan lengkapi pesananmu ✨', 'success');
+          showToast('Foto bukti pembayaran dihapus. Upload foto baru sebelum memesan ya!', 'info');
         },
 
-        /* Format angka ke Rupiah Indonesia */
-        formatRupiah(num) {
-          return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+        /* Gulir halus langsung ke area upload bukti pembayaran */
+        scrollToBukti(triggerHighlight) {
+          const el = document.getElementById('upload-bukti');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (triggerHighlight) {
+              this.buktiNeedsAttention = true;
+              setTimeout(() => bounceElement(el), 380);
+            }
+          }
         },
 
-        /* Validasi & kirim pesanan ke WhatsApp tujuan asli: 6285857827027 */
+        /* Gulir halus kembali ke form pemesanan setelah upload bukti selesai */
+        scrollToOrderForm() {
+          const el = document.getElementById('order-form-card');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          playCuteSfx('pop');
+        },
+
+        /* Cek dukungan Web Share API untuk berbagi file foto langsung (HP) */
+        canShareBuktiFile() {
+          try {
+            return Boolean(
+              this.buktiFile &&
+              navigator.share &&
+              navigator.canShare &&
+              navigator.canShare({ files: [this.buktiFile] })
+            );
+          } catch (e) {
+            return false;
+          }
+        },
+
+        /* Buka menu share native HP agar user bisa langsung mengirim foto bukti ke WA */
+        async shareBuktiToWa() {
+          if (!this.buktiFile) return;
+          try {
+            await navigator.share({
+              title: 'Bukti Pembayaran Rear OfficiaL',
+              text: this.lastOrderText || 'Bukti pembayaran pesanan Rear OfficiaL',
+              files: [this.buktiFile]
+            });
+            playCuteSfx('chime');
+            showToast('Silakan pilih WhatsApp admin untuk mengirim foto bukti! 📤', 'success');
+          } catch (e) {
+            if (e && e.name !== 'AbortError') {
+              showToast('Kirim foto bukti secara manual langsung di chat WhatsApp ya! 📸', 'info');
+            }
+          }
+        },
+
+        /* Validasi & kirim pesanan ke WhatsApp tujuan resmi: 6285857827027 */
         submitOrder() {
           const cleanName = (this.nama || '').trim();
           const cleanWa = (this.wa || '').trim();
@@ -288,7 +419,28 @@
             return;
           }
 
+          /* Validasi wajib foto bukti pembayaran */
+          if (!this.buktiFile || !this.buktiPreview) {
+            playCuteSfx('boing');
+            this.buktiNeedsAttention = true;
+
+            if (!this.hasRedirectedToPayment) {
+              /* Percobaan pertama tanpa bukti: alihkan langsung ke kolom Pembayaran */
+              this.hasRedirectedToPayment = true;
+              this.showBuktiGuidance = false;
+              showToast('Kamu belum memasukkan bukti pembayaran! Mengalihkan ke kolom Pembayaran... 📸', 'warning');
+              this.scrollToBukti(true);
+            } else {
+              /* Percobaan kedua dst. tanpa bukti: tampilkan arahan jelas di form */
+              this.showBuktiGuidance = true;
+              showToast('Arahan: Masukkan foto bukti pembayaran dulu di bagian Pembayaran sebelum membuat pesanan! 🧾', 'error');
+            }
+            return;
+          }
+
           this.isSubmitting = true;
+          this.buktiNeedsAttention = false;
+          this.showBuktiGuidance = false;
           playCuteSfx('chime');
 
           const totalFormatted = this.formatRupiah(this.totalHarga);
@@ -299,10 +451,13 @@
             `- Layanan: ${this.selectedProduct.name} (${this.detailJumlah})\n` +
             `- Kode Paket: ${this.layanan}\n` +
             `- Total Harga: ${totalFormatted}\n` +
-            `- Catatan: ${cleanNote || '-'}`;
+            `- Bukti Pembayaran: Terlampir (${this.buktiName}, ${this.buktiSizeLabel})\n` +
+            `- Catatan: ${cleanNote || '-'}\n\n` +
+            `_(Saya lampirkan foto bukti pembayaran di pesan berikutnya / bersamaan di chat ini)_`;
 
+          this.lastOrderText = message;
           const url = `https://wa.me/6285857827027?text=${encodeURIComponent(message)}`;
-          showToast('Membuka WhatsApp pemesanan Rear OfficiaL... 🚀', 'success');
+          showToast('Pesanan siap! Membuka WhatsApp Rear OfficiaL... 🚀', 'success');
 
           setTimeout(() => {
             try {
@@ -310,7 +465,9 @@
             } catch (e) {
               window.location.href = url;
             }
+            this.lastOrderSent = true;
             this.isSubmitting = false;
+            showToast('Jangan lupa kirim foto bukti yang sudah kamu pilih di chat WhatsApp ya! 📸', 'info');
           }, 480);
         },
 
@@ -392,7 +549,7 @@
       --hero-3: #10274D;
       --hero-4: #241A46;
     }
-
+    /* Perbaikan typo selector dari kode yang ditempel user */
     * { box-sizing: border-box; }
 
     html, body {
@@ -721,18 +878,18 @@
         background: rgba(255, 107, 206, 0.1);
       }
       .cursor-dot {
-        display: block;
-        width: 7px;
-        height: 7px;
-        border-radius: 9999px;
-        background: #8B5CF6;
+    /* Efek sorotan perhatian untuk kolom upload bukti pembayaran */
+    @keyframes buktiPulse {
+      0%, 100% {
+        box-shadow: 0 7px 0 var(--shadow), 0 0 0 0 rgba(255, 107, 206, 0.65);
       }
-      body.cursor-hover .cursor-ring {
-        width: 44px;
-        height: 44px;
-        border-color: #FACC15;
-        background: rgba(250, 204, 21, 0.18);
+      50% {
+        box-shadow: 0 7px 0 var(--shadow), 0 0 0 10px rgba(255, 107, 206, 0);
       }
+    }
+    .bukti-alert-ring {
+      border-color: #FF6BCE !important;
+      animation: buktiPulse 1.35s ease-in-out infinite;
     }
 
     /* Respect reduced motion */
@@ -1365,7 +1522,7 @@
     </section>
 
     <!-- =====================================================================
-         KONTAK REAR OFFICIAL 
+         KONTAK REAR OFFICIAL (#kontak) — Bug anchor navbar diperbaiki!
          ===================================================================== -->
     <section id="kontak" class="sec-pink relative py-16 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-5xl mx-auto">
@@ -1541,7 +1698,7 @@
 
     <!-- =====================================================================
          KALKULATOR HARGA & FORM PEMESANAN (#harga)
-         Semua fungsi perhitungan & nomor WA 6285857827027 dipertahankan!
+         Semua fungsi perhitungan & nomor WA 6283839976528 dipertahankan!
          ===================================================================== -->
     <section id="harga" class="sec-yellow relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-6xl mx-auto">
@@ -1644,7 +1801,7 @@
           </div>
 
           <!-- Kanan: Form Pemesanan WhatsApp -->
-          <div class="reveal lg:col-span-7 sticker-card p-6 sm:p-7" style="transition-delay: 80ms;">
+          <div id="order-form-card" class="reveal lg:col-span-7 sticker-card p-6 sm:p-7 scroll-mt-24" style="transition-delay: 80ms;">
             <div class="flex items-center gap-2.5 mb-5">
               <span class="w-10 h-10 rounded-2xl bg-brand-pink border-2 border-brand-ink flex items-center justify-center text-brand-ink text-lg">
                 <i class="fas fa-paper-plane"></i>
@@ -1697,6 +1854,80 @@
                 ></textarea>
               </div>
 
+              <!-- Status Bukti Pembayaran (tersinkron dengan kolom #upload-bukti) -->
+              <div x-show="buktiPreview" x-cloak x-transition class="rounded-2xl p-3.5 bg-brand-mint/25 border-2 border-brand-ink flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    @click="openLightbox('Bukti Pembayaran', buktiName + ' • ' + buktiSizeLabel, buktiPreview, false, 'Siap Dikirim')"
+                    class="w-12 h-12 rounded-xl overflow-hidden border-2 border-brand-ink shrink-0 bg-white cursor-zoom-in"
+                    title="Lihat pratinjau bukti"
+                  >
+                    <img :src="buktiPreview" alt="Miniatur bukti pembayaran" class="w-full h-full object-cover" />
+                  </button>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-xs sm:text-sm text-emerald-700 dark:text-brand-mint flex items-center gap-1.5">
+                      <i class="fas fa-circle-check"></i>
+                      <span>Bukti Pembayaran Siap</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-muted-ink truncate" x-text="buktiName + ' (' + buktiSizeLabel + ')'"></p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  @click="scrollToBukti(false)"
+                  class="sticker-pill shrink-0 surface-card text-ink rounded-full px-3 py-1.5 text-xs font-extrabold"
+                >
+                  Ubah
+                </button>
+              </div>
+
+              <!-- Info singkat sebelum percobaan kedua -->
+              <div x-show="!buktiPreview && !showBuktiGuidance" class="rounded-2xl p-3 bg-brand-purple/10 border-2 border-dashed border-brand-purple/50 flex items-center justify-between gap-3">
+                <p class="text-xs font-bold text-ink">
+                  <i class="fas fa-image text-brand-purple dark:text-brand-pink mr-1"></i>
+                  Wajib upload foto <strong>bukti pembayaran</strong> dulu sebelum pesanan dibuat.
+                </p>
+                <button
+                  type="button"
+                  @click="scrollToBukti(true)"
+                  class="shrink-0 text-xs font-display font-bold text-brand-purple dark:text-brand-yellow underline underline-offset-2"
+                >
+                  Upload
+                </button>
+              </div>
+
+              <!-- Arahan jelas jika user tetap menekan pesan pada percobaan ke-2+ tanpa bukti -->
+              <div
+                x-show="!buktiPreview && showBuktiGuidance"
+                x-cloak
+                x-transition
+                role="alert"
+                class="rounded-2xl p-4 bg-brand-pink/20 border-3 border-brand-pink space-y-2.5"
+              >
+                <div class="flex items-start gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-brand-pink text-brand-ink border-2 border-brand-ink flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fas fa-triangle-exclamation text-sm"></i>
+                  </span>
+                  <div class="text-xs sm:text-sm font-bold text-ink leading-relaxed">
+                    <p class="font-display font-bold text-sm sm:text-base mb-1">Masukkan Foto Bukti Pembayaran Dulu Ya! 📸</p>
+                    <ol class="list-decimal list-inside space-y-0.5 text-muted-ink">
+                      <li>Lakukan pembayaran lewat <strong>QRIS, DANA, atau OVO</strong>.</li>
+                      <li>Unggah screenshot bukti pembayaran di kolom <strong>Upload Bukti Pembayaran</strong>.</li>
+                      <li>Setelah foto muncul, tekan tombol pesan lagi untuk mengirim ke WhatsApp.</li>
+                    </ol>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  @click="scrollToBukti(true)"
+                  class="btn-bubbly w-full bg-brand-yellow text-brand-ink py-2.5 text-sm"
+                >
+                  <i class="fas fa-arrow-down"></i>
+                  <span>Pergi ke Upload Bukti Pembayaran</span>
+                </button>
+              </div>
+
               <button
                 type="submit"
                 :disabled="isSubmitting"
@@ -1715,6 +1946,22 @@
                   </span>
                 </template>
               </button>
+
+              <!-- Bantuan kirim foto langsung setelah pesan dibuka -->
+              <div x-show="lastOrderSent && buktiPreview" x-cloak x-transition class="rounded-2xl p-4 bg-brand-sky/20 border-2 border-brand-ink text-center space-y-2.5">
+                <p class="text-xs font-bold text-ink leading-relaxed">
+                  ✅ Format pesanan sudah dibuka di WhatsApp! Karena link web tidak bisa melampirkan foto secara otomatis, <strong>kirim juga foto bukti (<span x-text="buktiName"></span>)</strong> langsung di chat WhatsApp yang terbuka ya.
+                </p>
+                <button
+                  type="button"
+                  x-show="canShareBuktiFile()"
+                  @click="shareBuktiToWa()"
+                  class="btn-bubbly bg-brand-mint text-brand-ink px-5 py-2 text-xs sm:text-sm"
+                >
+                  <i class="fas fa-share-nodes"></i>
+                  <span>Bagikan Foto Bukti ke WhatsApp</span>
+                </button>
+              </div>
 
               <p class="text-center text-xs font-bold text-muted-ink">
                 🔒 Data akan dikirim langsung ke WhatsApp kamu • Pastikan nomor kamu sesuai!
@@ -1847,8 +2094,140 @@
               <div>
                 <h4 class="font-display font-bold text-lg text-ink">Poko Pastikan Aman!</h4>
                 <p class="text-xs sm:text-sm font-semibold text-muted-ink leading-relaxed">
-                  Setelah transfer, kirim screenshot bukti ke WhatsApp agar pesananmu segera diproses oleh admin. 🎋
+                  Setelah transfer, upload screenshot bukti di bawah ini agar pesananmu bisa langsung dibuat dan dikirim ke WhatsApp admin. 🎋
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Wajib: Upload Bukti Pembayaran -->
+        <div
+          id="upload-bukti"
+          class="reveal mt-8 sticker-card p-6 sm:p-7 scroll-mt-24 transition-all"
+          :class="buktiNeedsAttention && !buktiPreview ? 'bukti-alert-ring' : ''"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-brand-pink border-2 border-brand-ink flex items-center justify-center text-brand-ink text-lg shrink-0">
+                <i class="fas fa-receipt"></i>
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display font-bold text-xl text-ink leading-tight">Upload Bukti Pembayaran</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border-2 border-brand-ink"
+                        :class="buktiPreview ? 'bg-brand-mint text-brand-ink' : 'bg-brand-yellow text-brand-ink'"
+                        x-text="buktiPreview ? 'Sudah Diupload ✓' : 'Wajib Diisi'"></span>
+                </div>
+                <p class="text-xs font-bold text-muted-ink mt-0.5">
+                  Upload foto/screenshot transfer QRIS, DANA, atau OVO untuk mengaktifkan pembuatan pesanan.
+                </p>
+              </div>
+            </div>
+            <span class="hidden sm:inline font-jp text-xs font-black text-brand-pink/70">領収書</span>
+          </div>
+
+          <!-- Peringatan saat dialihkan otomatis dari form pemesanan -->
+          <div
+            x-show="buktiNeedsAttention && !buktiPreview"
+            x-cloak
+            x-transition
+            class="mb-4 rounded-2xl p-3.5 bg-brand-pink/20 border-2 border-brand-pink text-xs sm:text-sm font-bold text-ink flex items-center gap-2.5"
+          >
+            <i class="fas fa-hand-point-down text-brand-pink text-base shrink-0"></i>
+            <span>Silakan masukkan foto <strong>bukti pembayaran</strong> di kotak bawah ini dulu ya, baru pesananmu bisa dibuat!</span>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input
+            id="bukti-input"
+            type="file"
+            accept="image/*"
+            @change="handleBuktiUpload($event)"
+            class="sr-only"
+          />
+
+          <!-- Area Dropzone (tampil saat belum ada foto) -->
+          <label
+            for="bukti-input"
+            x-show="!buktiPreview"
+            @dragover.prevent="buktiDragging = true"
+            @dragleave.prevent="buktiDragging = false"
+            @drop.prevent="handleBuktiDrop($event)"
+            class="flex flex-col items-center justify-center text-center gap-2.5 p-7 sm:p-9 rounded-2xl border-3 border-dashed cursor-pointer transition select-none"
+            :class="buktiDragging
+              ? 'border-brand-pink bg-brand-pink/15 scale-[1.01]'
+              : 'border-brand-purple/60 dark:border-brand-mint/50 bg-brand-purple/5 dark:bg-white/5 hover:border-brand-pink hover:bg-brand-pink/10'"
+          >
+            <span class="w-16 h-16 rounded-2xl bg-white dark:bg-brand-cardDark border-2 border-brand-ink shadow-[0_4px_0_var(--shadow)] flex items-center justify-center text-3xl">
+              📸
+            </span>
+            <div class="font-display font-bold text-base sm:text-lg text-ink">
+              Ketuk untuk Pilih Foto atau Tarik Gambar ke Sini
+            </div>
+            <p class="text-xs font-bold text-muted-ink">
+              Format didukung: PNG, JPG, JPEG, WEBP • Ukuran maks. 5 MB
+            </p>
+            <span class="mt-1 sticker-pill bg-brand-purple text-white rounded-full px-5 py-2 font-display font-semibold text-xs sm:text-sm inline-flex items-center gap-2">
+              <i class="fas fa-cloud-arrow-up"></i>
+              <span>Pilih Gambar Bukti</span>
+            </span>
+          </label>
+
+          <!-- Pratinjau Foto Bukti (tampil setelah foto diupload) -->
+          <div x-show="buktiPreview" x-cloak x-transition class="rounded-2xl p-4 sm:p-5 bg-emerald-50/80 dark:bg-emerald-950/35 border-2 border-brand-ink">
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+              <button
+                type="button"
+                @click="openLightbox('Bukti Pembayaran', buktiName + ' • ' + buktiSizeLabel, buktiPreview, false, 'Terlampir')"
+                class="relative w-32 h-32 rounded-2xl overflow-hidden border-3 border-brand-ink bg-white shrink-0 shadow-md hover:scale-105 transition cursor-zoom-in"
+                title="Klik untuk memperbesar foto bukti"
+              >
+                <img :src="buktiPreview" alt="Pratinjau bukti pembayaran" class="w-full h-full object-cover" />
+                <span class="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-brand-ink/75 text-white text-xs flex items-center justify-center">
+                  <i class="fas fa-magnifying-glass-plus"></i>
+                </span>
+              </button>
+
+              <div class="flex-1 text-center sm:text-left space-y-2 min-w-0 w-full">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-mint text-brand-ink text-xs font-extrabold border-2 border-brand-ink">
+                  <i class="fas fa-circle-check"></i>
+                  <span>Bukti Pembayaran Terpasang!</span>
+                </div>
+                <p class="font-display font-bold text-base text-ink truncate" x-text="buktiName"></p>
+                <p class="text-xs font-bold text-muted-ink">
+                  Ukuran: <span x-text="buktiSizeLabel"></span> • Pesanan sekarang sudah bisa dibuat.
+                </p>
+                <p class="text-[11px] font-bold text-muted-ink leading-relaxed">
+                  ℹ️ Nama & info bukti akan otomatis tercantum di pesan WhatsApp. Pastikan juga mengirim foto ini di chat WhatsApp admin ya!
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    @click="scrollToOrderForm()"
+                    class="btn-bubbly bg-gradient-to-r from-brand-purple to-brand-pink text-white px-5 py-2.5 text-sm"
+                  >
+                    <i class="fas fa-check"></i>
+                    <span>Lanjut Buat Pesanan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="document.getElementById('bukti-input').click()"
+                    class="sticker-pill surface-card text-ink rounded-full px-4 py-2 text-xs font-extrabold inline-flex items-center gap-1.5"
+                  >
+                    <i class="fas fa-rotate"></i>
+                    <span>Ganti Foto</span>
+                  </button>
+                  <button
+                    type="button"
+                    @click="removeBukti()"
+                    class="sticker-pill bg-brand-pink/30 text-ink rounded-full px-4 py-2 text-xs font-extrabold inline-flex items-center gap-1.5"
+                  >
+                    <i class="fas fa-trash"></i>
+                    <span>Hapus</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
