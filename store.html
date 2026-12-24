@@ -94,47 +94,47 @@
             id: 'pt',
             name: 'PT Panel',
             price: 25000,
-            unit: 'selamanya',
+            unit: 'sebulan',
             priceLabel: 'Rp25.000',
             badge: 'Paling Laris',
             jp: '最上級',
             accent: '#8B5CF6',
             bgLight: 'from-purple-100 to-fuchsia-100',
             desc: 'Akses Partner Panel permanen dengan fitur paling lengkap untuk kebutuhan hosting dan jualan panel.',
-            perks: ['Aktif selamanya', 'Bebas kelola panel', 'Support admin ramah']
+            perks: ['Aktif sebulan', 'Bebas kelola panel', 'Support admin ramah']
           },
           {
             id: 'admin',
             name: 'Admin Panel',
             price: 15000,
-            unit: 'selamanya',
+            unit: 'sebulan',
             priceLabel: 'Rp15.000',
             badge: 'Rekomendasi',
             jp: '管理者',
             accent: '#FF6BCE',
             bgLight: 'from-pink-100 to-rose-100',
             desc: 'Akses Admin Panel permanen buat kamu yang ingin manajemen server & reseller dengan lebih leluasa.',
-            perks: ['Aktif selamanya', 'Akses fitur admin', 'Performa stabil']
+            perks: ['Aktif sebulan', 'Akses fitur admin', 'Performa stabil']
           },
           {
             id: 'reseller',
             name: 'Reseller Panel',
             price: 7000,
-            unit: 'selamanya',
+            unit: 'sebulan',
             priceLabel: 'Rp7.000',
             badge: 'Hemat!',
             jp: '販売者',
             accent: '#FB923C',
             bgLight: 'from-orange-100 to-amber-100',
             desc: 'Modal terjangkau untuk mulai membuka usaha jualan Panel Pterodactyl & bot sendiri.',
-            perks: ['Aktif selamanya', 'Cocok untuk pemula', 'Harga ramah kantong']
+            perks: ['Aktif sebulan', 'Cocok untuk pemula', 'Harga ramah kantong']
           },
           {
             id: 'wa',
             name: 'Bot WhatsApp',
-            price: 1000,
+            price: 2000,
             unit: 'hari',
-            priceLabel: 'Rp1.000/hari',
+            priceLabel: 'Rp2.000/hari',
             badge: 'Fleksibel',
             jp: 'ボット',
             accent: '#6EE7B7',
@@ -145,9 +145,9 @@
           {
             id: 'ptero',
             name: 'Panel Pterodactyl',
-            price: 1000,
+            price: 2000,
             unit: 'GB',
-            priceLabel: 'Rp1.000/GB',
+            priceLabel: 'Rp2.000/GB',
             badge: 'Populer',
             jp: 'サーバー',
             accent: '#38BDF8',
@@ -225,11 +225,11 @@
           if (this.layanan === 'reseller') return 7000;
           if (this.layanan === 'wa') {
             const d = parseInt(this.hari, 10);
-            return Number.isFinite(d) && d >= 1 ? d * 1000 : 0;
+            return Number.isFinite(d) && d >= 1 ? d * 2000 : 0;
           }
           if (this.layanan === 'ptero') {
             const g = parseInt(this.gb, 10);
-            return Number.isFinite(g) && g >= 1 ? g * 1000 : 0;
+            return Number.isFinite(g) && g >= 1 ? g * 2000 : 0;
           }
           return 0;
         },
@@ -238,7 +238,7 @@
         get detailJumlah() {
           if (this.layanan === 'wa') return (parseInt(this.hari, 10) || 0) + ' Hari';
           if (this.layanan === 'ptero') return (parseInt(this.gb, 10) || 0) + ' GB RAM';
-          return 'Aktif Selamanya';
+          return 'Aktif Sebulan';
         },
 
         /* Pilih produk langsung dari kartu & scroll ke kalkulator */
@@ -257,7 +257,7 @@
           return 'Rp' + Number(num || 0).toLocaleString('id-ID');
         },
 
-        /* Validasi & kirim pesanan ke WhatsApp tujuan asli: 6283839976528 */
+        /* Validasi & kirim pesanan ke WhatsApp tujuan asli: 6285857827027 */
         submitOrder() {
           const cleanName = (this.nama || '').trim();
           const cleanWa = (this.wa || '').trim();
@@ -301,7 +301,7 @@
             `- Total Harga: ${totalFormatted}\n` +
             `- Catatan: ${cleanNote || '-'}`;
 
-          const url = `https://wa.me/6283839976528?text=${encodeURIComponent(message)}`;
+          const url = `https://wa.me/6285857827027?text=${encodeURIComponent(message)}`;
           showToast('Membuka WhatsApp pemesanan Rear OfficiaL... 🚀', 'success');
 
           setTimeout(() => {
@@ -1183,7 +1183,7 @@
         <div class="flex items-center gap-8 pr-8">
           <span class="flex items-center gap-2"><span class="text-brand-yellow">★</span> Panel Pterodactyl Stabil</span>
           <span class="flex items-center gap-2"><span class="text-brand-pink">❤</span> 500+ Testimoni Asli</span>
-          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp1.000/hari</span>
+          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp2.000/hari</span>
           <span class="flex items-center gap-2"><span class="text-brand-sky">⚡</span> PT / Admin / Reseller Panel</span>
           <span class="flex items-center gap-2"><span class="text-brand-orange">🔥</span> Kualitas Gaharr Harga Termurah</span>
           <span class="flex items-center gap-2"><span class="text-brand-yellow">💳</span> QRIS • DANA • OVO</span>
@@ -1191,7 +1191,7 @@
         <div class="flex items-center gap-8 pr-8" aria-hidden="true">
           <span class="flex items-center gap-2"><span class="text-brand-yellow">★</span> Panel Pterodactyl Stabil</span>
           <span class="flex items-center gap-2"><span class="text-brand-pink">❤</span> 500+ Testimoni Asli</span>
-          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp1.000/hari</span>
+          <span class="flex items-center gap-2"><span class="text-brand-mint">✦</span> Bot WhatsApp Rp2.000/hari</span>
           <span class="flex items-center gap-2"><span class="text-brand-sky">⚡</span> PT / Admin / Reseller Panel</span>
           <span class="flex items-center gap-2"><span class="text-brand-orange">🔥</span> Kualitas Gaharr Harga Termurah</span>
           <span class="flex items-center gap-2"><span class="text-brand-yellow">💳</span> QRIS • DANA • OVO</span>
@@ -1365,7 +1365,7 @@
     </section>
 
     <!-- =====================================================================
-         KONTAK REAR OFFICIAL (#kontak) — Bug anchor navbar diperbaiki!
+         KONTAK REAR OFFICIAL 
          ===================================================================== -->
     <section id="kontak" class="sec-pink relative py-16 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-5xl mx-auto">
@@ -1489,7 +1489,7 @@
                 <h3 class="font-display font-bold text-2xl text-ink mb-1" x-text="prod.name"></h3>
                 <div class="flex items-baseline gap-1.5 mb-3">
                   <span class="font-display font-bold text-3xl" :style="`color: ${prod.accent};`" x-text="prod.priceLabel"></span>
-                  <span class="text-xs font-extrabold text-muted-ink uppercase" x-show="prod.unit === 'selamanya'">• Selamanya</span>
+                  <span class="text-xs font-extrabold text-muted-ink uppercase" x-show="prod.unit === 'sebulan'">• Sebulan</span>
                 </div>
 
                 <p class="text-sm font-semibold text-muted-ink leading-relaxed mb-4" x-text="prod.desc"></p>
@@ -1541,7 +1541,7 @@
 
     <!-- =====================================================================
          KALKULATOR HARGA & FORM PEMESANAN (#harga)
-         Semua fungsi perhitungan & nomor WA 6283839976528 dipertahankan!
+         Semua fungsi perhitungan & nomor WA 6285857827027 dipertahankan!
          ===================================================================== -->
     <section id="harga" class="sec-yellow relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-6xl mx-auto">
@@ -1591,11 +1591,11 @@
               @change="if(layanan === 'wa') hari = 1; if(layanan === 'ptero') gb = 1; playCuteSfx('pop')"
               class="input-kawaii cursor-pointer"
             >
-              <option value="pt">PT Panel - Rp25.000 (selamanya)</option>
-              <option value="admin">Admin Panel - Rp15.000 (selamanya)</option>
-              <option value="reseller">Reseller Panel - Rp7.000 (selamanya)</option>
-              <option value="wa">Bot WhatsApp - Rp1.000/hari</option>
-              <option value="ptero">Panel Pterodactyl - Rp1.000/GB</option>
+              <option value="pt">PT Panel - Rp25.000 (sebulan)</option>
+              <option value="admin">Admin Panel - Rp15.000 (sebulan)</option>
+              <option value="reseller">Reseller Panel - Rp7.000 (sebulan)</option>
+              <option value="wa">Bot WhatsApp - Rp2.000/hari</option>
+              <option value="ptero">Panel Pterodactyl - Rp2.000/GB</option>
             </select>
 
             <!-- Input Jumlah Hari (Bot WA) + Preset Cepat -->
@@ -1717,7 +1717,7 @@
               </button>
 
               <p class="text-center text-xs font-bold text-muted-ink">
-                🔒 Data dikirim langsung ke WhatsApp resmi (+6283839976528) • Pastikan pembayaran sesuai nominal!
+                🔒 Data akan dikirim langsung ke WhatsApp kamu • Pastikan nomor kamu sesuai!
               </p>
             </form>
           </div>
