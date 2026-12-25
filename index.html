@@ -2734,7 +2734,7 @@
 
     /* 4. UNDUH QRIS (Anti-CORS) */
     async function forceDownloadQRIS() {
-      const qrisUrl = 'https://img1.pixhost.to/images/5718/598086344_rulzz-official.jpg';
+      const qrisUrl = 'https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/c3u1wcy1yc7uuxywigpc';
       showToast('Menyiapkan file QRIS... ⏳', 'info');
 
       try {
@@ -2765,7 +2765,7 @@
         canvas.height = tempImg.naturalHeight;
         canvas.getContext('2d').drawImage(tempImg, 0, 0);
         const dataURL = canvas.toDataURL('image/png');
-        triggerFileDownload(dataURL, 'QRIS-rulzz.png');
+        triggerFileDownload(dataURL, 'QRIS-rear.png');
         playCuteSfx('chime');
         showToast('QRIS berhasil diunduh! 💾', 'success');
         return;
