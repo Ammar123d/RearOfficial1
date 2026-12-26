@@ -2742,7 +2742,7 @@
         if (res.ok) {
           const blob = await res.blob();
           const objUrl = URL.createObjectURL(blob);
-          triggerFileDownload(objUrl, 'QRIS-rear.png');
+          triggerFileDownload(objUrl, 'QRIS-rearr.png');
           setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
           playCuteSfx('chime');
           showToast('QRIS berhasil diunduh! 💾', 'success');
