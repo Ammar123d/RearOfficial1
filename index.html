@@ -2146,13 +2146,13 @@
 
             <button
               type="button"
-              @click="openLightbox('QRIS Rear OfficiaL', 'Scan kode QR ini atau klik Simpan Gambar', 'https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/c3u1wcy1yc7uuxywigpc', true, 'All Payment')"
+              @click="openLightbox('QRIS Rear OfficiaL', 'Scan kode QR ini atau klik Simpan Gambar', 'https://cdn.photo2url.com/uploads/2026/12/40c0359e-5c40-4085-ba87-be9d91dd799f.jpg', true, 'All Payment')"
               class="block mx-auto rounded-2xl overflow-hidden border-4 border-brand-purple shadow-md hover:scale-[1.02] transition cursor-zoom-in bg-white p-2"
               title="Klik untuk memperbesar QRIS"
             >
               <img
                 id="qrisImage"
-                src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/c3u1wcy1yc7uuxywigpc"
+                src="https://cdn.photo2url.com/uploads/2026/12/40c0359e-5c40-4085-ba87-be9d91dd799f.jpg"
                 alt="QRIS Pembayaran Rear OfficiaL"
                 loading="lazy"
                 onerror="this.onerror=null;this.src='https://placehold.co/320x320/8B5CF6/FFFFFF?text=QRIS+Rear+Official';"
@@ -2734,7 +2734,7 @@
 
     /* 4. UNDUH QRIS (Anti-CORS) */
     async function forceDownloadQRIS() {
-      const qrisUrl = 'https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/c3u1wcy1yc7uuxywigpc';
+      const qrisUrl = 'https://cdn.photo2url.com/uploads/2026/12/40c0359e-5c40-4085-ba87-be9d91dd799f.jpg';
       showToast('Menyiapkan file QRIS... ⏳', 'info');
 
       try {
